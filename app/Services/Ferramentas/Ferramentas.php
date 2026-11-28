@@ -86,28 +86,28 @@ class Ferramentas
      * The demos on the landing (a 3×3 grid) and on each tool: one clip per tool, the remodel one per type of works.
      * Each made with the tool itself from a demo photo (public/exemplos-ia/<demo>.mp4 and its poster .jpg).
      *
-     * @return array<string, array{ferramenta:string, nome:string, texto:string}>
+     * @return array<string, array{guia:string, ferramenta:string, nome:string, texto:string}>  guia: its how-to in /guias
      */
     public static function demos(): array
     {
         return [
-            'drone' => ['ferramenta' => 'drone', 'nome' => 'Vista drone',
+            'drone' => ['guia' => 'video-drone-imovel-sem-drone', 'ferramenta' => 'drone', 'nome' => 'Vista drone',
                 'texto' => 'Um voo de drone sem drone. A partir de uma fotografia da fachada, a câmara sobe e roda à volta da casa, a mostrar o telhado, o terreno e a envolvente.'],
-            'lateral' => ['ferramenta' => 'lateral', 'nome' => 'Movimento lateral',
+            'lateral' => ['guia' => 'video-movimento-fotografia-imovel', 'ferramenta' => 'lateral', 'nome' => 'Movimento lateral',
                 'texto' => 'A fotografia ganha vida: a câmara desliza devagar para o lado, como num gimbal, e o que está perto passa à frente do fundo. Dá profundidade a salas, quartos e fachadas.'],
-            'avanco' => ['ferramenta' => 'avanco', 'nome' => 'Avançar ou recuar',
+            'avanco' => ['guia' => 'video-visita-imovel-uma-fotografia', 'ferramenta' => 'avanco', 'nome' => 'Avançar ou recuar',
                 'texto' => 'A câmara entra na divisão, ou recua, como quem a visita a pé. Não é um zoom: os móveis à frente aproximam-se mais depressa do que a parede ao fundo, como numa filmagem real.'],
-            'remodelacao-interior' => ['ferramenta' => 'remodelacao', 'nome' => 'Remodelação interior',
+            'remodelacao-interior' => ['guia' => 'remodelacao-virtual-video-ia', 'ferramenta' => 'remodelacao', 'nome' => 'Remodelação interior',
                 'texto' => 'Mostre o potencial de uma casa por remodelar. Em timelapse, os operários tiram os azulejos antigos, rebocam, assentam o chão e montam os equipamentos, até à divisão acabada.'],
-            'remodelacao-exterior' => ['ferramenta' => 'remodelacao', 'nome' => 'Fachada renovada',
+            'remodelacao-exterior' => ['guia' => 'renovar-fachada-video-ia', 'ferramenta' => 'remodelacao', 'nome' => 'Fachada renovada',
                 'texto' => 'Uma fachada gasta renovada à frente de quem vê: andaimes, reboco novo, janelas e telhado, tudo pela mão dos operários, até à casa pronta a vender.'],
-            'remodelacao-ruina' => ['ferramenta' => 'remodelacao', 'nome' => 'Recuperar uma ruína',
+            'remodelacao-ruina' => ['guia' => 'recuperar-ruina-video-ia', 'ferramenta' => 'remodelacao', 'nome' => 'Recuperar uma ruína',
                 'texto' => 'Para ruínas e casas de pedra: o terreno é limpo, as fundações abertas, e a casa volta a erguer-se sobre as paredes antigas, passo a passo, até ficar habitável.'],
-            'construcao' => ['ferramenta' => 'construcao', 'nome' => 'Construção num terreno',
+            'construcao' => ['guia' => 'vender-terreno-com-casa-video-ia', 'ferramenta' => 'construcao', 'nome' => 'Construção num terreno',
                 'texto' => 'Venda o terreno com a casa que lá cabe. Da fotografia do lote à casa pronta: fundações, estrutura, paredes, telhado e jardim, com a casa que descrever.'],
-            'planta' => ['ferramenta' => 'planta', 'nome' => 'Planta animada',
+            'planta' => ['guia' => 'planta-3d-animada-imovel', 'ferramenta' => 'planta', 'nome' => 'Planta animada',
                 'texto' => 'A planta do imóvel feita maqueta 3D que se constrói sozinha: primeiro as paredes, depois o chão e, por fim, a mobília de cada divisão.'],
-            'limpeza' => ['ferramenta' => 'limpeza', 'nome' => 'Limpeza IA',
+            'limpeza' => ['guia' => 'remover-objetos-fotos-imoveis-ia', 'ferramenta' => 'limpeza', 'nome' => 'Limpeza IA',
                 'texto' => 'Fotografias sem desarrumação: caixas, roupa, carros e caixotes do lixo saem da imagem, e as paredes, o chão e as janelas ficam exatamente iguais.'],
         ];
     }

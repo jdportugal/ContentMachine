@@ -135,6 +135,8 @@ class Guias
         $html = Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
         $html = preg_replace_callback('#<h([23])>(.*?)</h\1>#s', fn ($m) => '<h'.$m[1].' id="'.Str::slug(html_entity_decode(strip_tags($m[2]))).'">'.$m[2].'</h'.$m[1].'>', $html);
 
+        $html = preg_replace('#<img (?![^>]*loading=)#', '<img loading="lazy" decoding="async" ', $html);   // the guides' GIFs load as they scroll in
+
         return preg_replace('#<a href="(https?://[^"]+)">#', '<a href="$1" target="_blank" rel="noopener">', $html);
     }
 

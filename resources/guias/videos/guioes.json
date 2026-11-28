@@ -309,5 +309,50 @@
     "abertura": "antes-depois: abrir com um anúncio só com fotos e, ao lado, o mesmo imóvel em vídeo, texto «consultor Century 21?»",
     "imagens": ["phone showing a property photo gallery next to a phone playing a vertical property video, photoreal"],
     "guiao": "Consultor Century 21? Transforme as fotos do anúncio num vídeo. Copie o link da página do imóvel em century21.pt e cole-o em imocena.com. Em poucos minutos recebe um vídeo vertical, narrado em português de Portugal, com o seu nome, telemóvel e número AMI no fim. Para os Reels, o TikTok, os Shorts e o WhatsApp. O primeiro vídeo é grátis. Experimente com um imóvel seu."
+  },
+  "video-drone-imovel-sem-drone": {
+    "abertura": "antes-depois: abrir com a fotografia da fachada tirada do chão a transformar-se num voo de drone à volta da casa",
+    "imagens": ["aerial drone view orbiting a white Portuguese two-storey house with a garden, golden hour, photoreal"],
+    "guiao": "Um vídeo de drone sem drone. Tire uma fotografia da fachada, do chão. A inteligência artificial desenha a vista aérea e o ponto de chegada, e a câmara sobe e roda à volta da casa: o telhado, o terreno, a envolvente. Aprova as imagens antes de o vídeo ser feito. Sem piloto, sem licença, sem marcar visita. Ideal para moradias e quintas. Experimente em imocena.com."
+  },
+  "video-movimento-fotografia-imovel": {
+    "abertura": "antes-depois: uma fotografia parada de uma sala começa a deslizar como num gimbal",
+    "imagens": ["bright Portuguese living room with sofa and plants, cinematic slow gimbal shot, photoreal"],
+    "guiao": "Tem fotografias, mas não tem vídeo? Dê-lhes movimento. A inteligência artificial lê a profundidade da fotografia: o que está perto passa à frente do fundo, como numa câmara real a deslizar. Não é um efeito de edição, parece filmado. Escolha a esquerda ou a direita, aprove as imagens e receba o vídeo em minutos. Junte várias divisões num Reel. Em imocena.com."
+  },
+  "video-visita-imovel-uma-fotografia": {
+    "abertura": "pergunta: «isto é um zoom?» sobre uma câmara a entrar numa sala",
+    "imagens": ["camera walking into a bright apartment living room, first-person, photoreal"],
+    "guiao": "Isto não é um zoom. Num zoom, tudo cresce por igual. Quando uma câmara entra de verdade numa sala, os móveis à frente aproximam-se mais depressa do que a parede ao fundo. A inteligência artificial calcula a profundidade da sua fotografia e recria esse movimento: para a frente, a entrar, ou para trás, a revelar o espaço. Uma fotografia, cinco segundos de visita. Experimente em imocena.com."
+  },
+  "remodelacao-virtual-video-ia": {
+    "abertura": "antes-depois: casa de banho antiga com azulejos dos anos 80 que fica remodelada em timelapse",
+    "imagens": ["old Portuguese bathroom being renovated by workers, timelapse style, photoreal"],
+    "guiao": "Uma casa por remodelar assusta compradores. Mostre-lhes o depois, e o caminho até lá. A partir de uma fotografia, a inteligência artificial faz um timelapse da obra: os operários tiram os azulejos, rebocam, assentam o chão e montam os equipamentos, com as paredes e as janelas no sítio. Descreva o estilo que quer e aprove a imagem final antes do vídeo. Em imocena.com."
+  },
+  "renovar-fachada-video-ia": {
+    "abertura": "antes-depois: fachada gasta de um prédio antigo que fica renovada com andaimes e reboco novo",
+    "imagens": ["old Portuguese townhouse facade with scaffolding being renovated, timelapse, photoreal"],
+    "guiao": "A fachada é a primeira impressão do anúncio. Se está gasta, mostre como pode ficar. Com uma fotografia, a inteligência artificial faz um timelapse da obra: andaimes, reboco novo, janelas e telhado, tudo pela mão dos operários. A casa mantém o volume e as janelas, e a rua fica igual. Ideal para centros históricos e investidores. Experimente em imocena.com."
+  },
+  "recuperar-ruina-video-ia": {
+    "abertura": "antes-depois: ruína de pedra no meio de oliveiras que volta a ser casa",
+    "imagens": ["stone ruin in the Portuguese countryside being rebuilt into a house, timelapse, photoreal"],
+    "guiao": "Uma ruína vende-se pelo que pode vir a ser. Mas quase ninguém consegue imaginar uma casa onde só vê pedras. A partir de uma fotografia, a inteligência artificial mostra a obra inteira: o terreno limpo, as fundações, as paredes, o telhado, e a casa pronta sobre a pedra antiga. Descreva a casa que quer e aprove a imagem final. Em imocena.com."
+  },
+  "vender-terreno-com-casa-video-ia": {
+    "abertura": "pergunta: «o que cabe aqui?» sobre um terreno vazio com estacas",
+    "imagens": ["empty building plot in a Portuguese residential street, a modern house being built on it, timelapse, photoreal"],
+    "guiao": "Ninguém compra um terreno: compra a casa que lá vai ter. Mostre-a. Com uma fotografia do lote, a inteligência artificial constrói a casa em timelapse, como numa obra real: fundações, estrutura, paredes, telhado, muro e jardim. Pode descrever a casa, por exemplo uma moradia T3 de dois pisos. A rua e os vizinhos ficam iguais. Experimente em imocena.com."
+  },
+  "planta-3d-animada-imovel": {
+    "abertura": "antes-depois: uma planta em papel que se transforma numa maqueta 3D a construir-se sozinha",
+    "imagens": ["top-down 3D floor plan of an apartment with furniture appearing room by room, photoreal"],
+    "guiao": "A planta é das imagens mais vistas de um anúncio, e das mais difíceis de ler. Transforme-a numa maqueta 3D animada. A inteligência artificial lê a planta e, vista de cima, a casa ganha forma: primeiro as paredes, depois o chão, e por fim a mobília de cada divisão. Dez segundos, e a distribuição fica evidente. Ideal para imóveis em planta. Em imocena.com."
+  },
+  "remover-objetos-fotos-imoveis-ia": {
+    "abertura": "antes-depois: casa de banho cheia de roupa e produtos que fica arrumada",
+    "imagens": ["messy bathroom becoming clean and tidy, before and after, photoreal"],
+    "guiao": "A casa estava desarrumada no dia das fotografias? Não volte lá. A inteligência artificial tira as caixas, a roupa, os produtos, os carros e os caixotes do lixo, e deixa as paredes, o chão e as janelas exatamente iguais. Diga o que quer retirar, compare o antes e o depois, e descarregue a fotografia limpa. Só não esconda defeitos. Em imocena.com."
   }
 }

@@ -68,6 +68,7 @@
                     <div class="p-5 lg:p-6 flex flex-col gap-2 grow">
                         <h3 class="font-display text-[24px] lg:text-[26px] font-medium leading-tight text-navy">{{ $d['nome'] }}</h3>
                         <p class="text-[15px] leading-relaxed text-[#4A5263] grow">{{ $d['texto'] }}</p>
+                        <a href="{{ route('guias.ver', $d['guia']) }}" class="self-start text-sm font-semibold text-[#0478A0] underline underline-offset-4">Como funciona →</a>
                         <p class="pt-2 text-[13px] text-[#4A5263]">Envia: <strong class="text-navy">{{ mb_strtolower($f['envio']) }}</strong> · <strong class="text-navy">{{ \App\Services\Pagamentos\Creditos::rotulo(\App\Services\Ferramentas\Ferramentas::creditosDemo($chave)) }}</strong></p>
                     </div>
                 </li>

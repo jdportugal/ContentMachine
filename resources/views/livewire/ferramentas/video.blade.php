@@ -232,7 +232,7 @@
         <div class="mt-6 flex flex-wrap items-center gap-4">
             @if ($comVideo)
                 <button type="button" wire:click="aprovar" wire:loading.attr="disabled" class="{{ $botao }}">Aprovar e criar vídeo →</button>
-                <span class="text-xs text-[#6B7385]">Depois de aprovar, as imagens ficam fixas. O vídeo anima de uma para a outra; como é feito por IA, o movimento pode variar (tem {{ config('contentmachine.ferramentas.refazer_video') }} novas versões).</span>
+                <span class="text-xs text-[#6B7385]">Depois de aprovar, as imagens ficam fixas. O vídeo anima de uma para a outra; como é feito por IA, o movimento pode variar (tem {{ config('contentmachine.ferramentas.refazer_video') }} {{ config('contentmachine.ferramentas.refazer_video') === 1 ? 'nova versão' : 'novas versões' }}).</span>
             @else
                 <button type="button" wire:click="aprovar" wire:loading.attr="disabled" class="{{ $botao }}">Aprovar fotografia →</button>
                 <span class="text-xs text-[#6B7385]">Depois de aprovar, a fotografia fica pronta a descarregar.</span>

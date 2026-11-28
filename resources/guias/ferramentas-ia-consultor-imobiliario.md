@@ -54,6 +54,21 @@ Corrigir luz, cor e linhas verticais é aceitável. **Home staging virtual** (mo
 
 A [Imocena](/) faz o vídeo do imóvel a partir do link do anúncio no site da sua agência (RE/MAX, iad Portugal, eXp Portugal, KW Portugal ou Century 21), com narração em português de Portugal. O primeiro é grátis.
 
+
+## Vídeos de imóveis com IA, ferramenta a ferramenta
+
+Guias passo a passo, com exemplos reais, para cada vídeo que pode fazer a partir de uma fotografia:
+
+- [Vídeo de drone sem drone](/guias/video-drone-imovel-sem-drone)
+- [Dar movimento a uma fotografia](/guias/video-movimento-fotografia-imovel)
+- [Entrar numa divisão a partir de uma fotografia](/guias/video-visita-imovel-uma-fotografia)
+- [Remodelação virtual em vídeo](/guias/remodelacao-virtual-video-ia)
+- [Fachada renovada em vídeo](/guias/renovar-fachada-video-ia)
+- [Vender uma ruína com a casa recuperada](/guias/recuperar-ruina-video-ia)
+- [Vender um terreno com a casa que lá cabe](/guias/vender-terreno-com-casa-video-ia)
+- [Planta 3D animada](/guias/planta-3d-animada-imovel)
+- [Remover objetos das fotografias](/guias/remover-objetos-fotos-imoveis-ia)
+
 ## Perguntas frequentes
 
 ### A IA pode escrever o anúncio sozinha?
