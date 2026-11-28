@@ -29,10 +29,13 @@
                 <h2 class="font-display text-[32px] text-ivory">{{ $tema }}</h2>
                 <ul class="mt-6 grid sm:grid-cols-2 gap-4">
                     @foreach ($lista as $g)
-                        <li><a href="{{ route('guias.ver', $g['slug']) }}" class="h-full flex flex-col p-6 rounded-2xl bg-navy-2 border border-ivory/10 hover:border-cyan/60">
-                            <span class="font-display text-[24px] leading-tight text-ivory">{{ $g['titulo'] }}</span>
-                            <span class="mt-3 text-[15px] leading-relaxed text-[#AEB5C1]">{{ $g['descricao'] }}</span>
-                            <span class="mt-auto pt-5 text-sm text-cyan">Ler o guia →</span>
+                        <li><a href="{{ route('guias.ver', $g['slug']) }}" class="h-full flex flex-col rounded-2xl overflow-hidden bg-navy-2 border border-ivory/10 hover:border-cyan/60">
+                            <img src="{{ \App\Services\Guias\Guias::capa($g['slug']) }}" alt="" loading="lazy" width="1600" height="900" class="w-full aspect-[16/9] object-cover">
+                            <span class="p-6 flex flex-col flex-1">
+                                <span class="font-display text-[24px] leading-tight text-ivory">{{ $g['titulo'] }}</span>
+                                <span class="mt-3 text-[15px] leading-relaxed text-[#AEB5C1]">{{ $g['descricao'] }}</span>
+                                <span class="mt-auto pt-5 text-sm text-cyan">Ler o guia →</span>
+                            </span>
                         </a></li>
                     @endforeach
                 </ul>

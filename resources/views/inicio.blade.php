@@ -6,8 +6,7 @@
     $recentes = array_slice($guias, 0, 6);
     $aprender = $temas['Fotografia e apresentação'] ?? ($temas['Vídeo de imóveis'] ?? []);
     // A card shows the guide's opening photo when it has one, else its text card.
-    $og = fn (array $g) => \App\Services\Guias\Guias::fotos($g['slug'])[0]
-        ?? (is_file(public_path("images/og/{$g['slug']}.png")) ? asset("images/og/{$g['slug']}.png") : asset('images/og/imocena.png'));
+    $og = fn (array $g) => \App\Services\Guias\Guias::capa($g['slug']);
 @endphp
 <x-layouts.site
     title="Imocena · Vídeos de imóveis para consultores, a partir do link do anúncio"

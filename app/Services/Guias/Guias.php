@@ -76,6 +76,17 @@ class Guias
         return $fotos;
     }
 
+    /**
+     * A guide's cover for the lists (home, /guias): its first photo, else its own cover (public/images/guias/capas,
+     * kept in the code: the AI-tool guides use their demo's last frame), else its share image.
+     */
+    public static function capa(string $slug): string
+    {
+        return self::fotos($slug)[0]
+            ?? (is_file(public_path("images/guias/capas/{$slug}.jpg")) ? asset("images/guias/capas/{$slug}.jpg")
+            : (is_file(public_path("images/og/{$slug}.png")) ? asset("images/og/{$slug}.png") : asset('images/og/imocena.png')));
+    }
+
     /** The article's HTML with its second photo before the third section heading, if both exist. */
     public static function comFotos(string $html, array $fotos, string $alt): string
     {
