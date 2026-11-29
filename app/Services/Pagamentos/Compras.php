@@ -68,8 +68,8 @@ class Compras
         if ($leadId && $user) {   // the free video they paid from is theirs now
             DB::table('leads')->where('id', $leadId)->whereNull('user_id')->update(['user_id' => $user->id]);
         }
-        // a single video, or a promotion's «este vídeo + N» (metadata inclui_video): the free video they paid from, clean
-        if ($leadId && ((int) ($meta['videos'] ?? 0) === 1 || ! empty($meta['inclui_video']))) {
+        // Bought from a free video (one video, a pack, or a promotion's «este vídeo + N»): that video comes clean, using one of the credits.
+        if ($leadId && ((int) ($meta['videos'] ?? 0) >= 1 || ! empty($meta['inclui_video'])) && ! DB::table('leads')->where('id', $leadId)->whereNotNull('pago_em')->exists()) {
             $this->entregarVideoLimpo($compraId, $leadId);
         }
         // Imoplanta: the property it was bought for starts (a property credit), or its add-on does.

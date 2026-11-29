@@ -40,7 +40,7 @@
     ];
 
     $faq = [
-        ['O primeiro vídeo é mesmo grátis?', 'Sim. Não pedimos cartão de crédito. O vídeo grátis leva a marca d’água Imocena; a versão limpa desse vídeo custa 10 € (oferta de lançamento). Os seguintes: 20 €, ou a partir de 8,75 € com um pack.'],
+        ['O primeiro vídeo é mesmo grátis?', 'Sim. Não pedimos cartão de crédito. O vídeo grátis leva a marca d’água Imocena; a versão limpa desse vídeo custa 20 €, ou vem incluída num pack (a partir de 8,75 € por vídeo). Os seguintes: 20 €, ou a partir de 8,75 € com um pack.'],
         ['Quanto tempo demora?', 'Poucos minutos. Mantenha a página aberta: o vídeo aparece no mesmo sítio onde colou o link.'],
         ['A voz soa mesmo portuguesa?', 'A narração é em português de Portugal. Nos vídeos pagos pode também gravar o texto e usar a sua própria voz.'],
         ['De que sites leem os anúncios?', 'RE/MAX, iad Portugal, eXp Portugal (incluindo os sites dos consultores eXp), KW Portugal, Century 21, Predimed, Bússola Haus e My Best Houses. Basta copiar o link da barra de endereço do anúncio.'],
@@ -166,18 +166,32 @@
                     @elseif ($blackFriday)
                         @include('livewire.partials.black-friday', ['parte' => 'resultado'])
                     @else
-                        @if (! empty($pedido['semContacto']))
-                            <button type="button" wire:click="$set('pedirContacto', true)" class="{{ $botao }} rounded-full flex-col !gap-0 py-2">
-                                <span>Adicionar o meu contacto</span><span class="text-xs font-normal opacity-75">e tirar a marca d’água · 10 €</span>
-                            </button>
-                        @else
-                            <a href="{{ $stripe('primeiro', 'Versão limpa do 1.º vídeo (10 €)') }}" class="{{ $botao }} rounded-full flex-col !gap-0 py-2">
-                                <span>Tirar a marca d’água · 10 €</span><span class="text-xs font-normal opacity-75">este vídeo, sem marca</span>
-                            </a>
-                        @endif
-                        <x-descarregar :href="$pedido['descarregar']" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 rounded-full border-[1.5px] border-ivory/35 text-ivory font-semibold whitespace-nowrap hover:bg-ivory/5">↓ Descarregar MP4 <span class="hidden md:inline font-normal text-[#AEB5C1]">com marca d’água</span></x-descarregar>
+                        {{-- The packs first, each with its price per video and the saving on a single video (20 €); this
+                             video comes clean with any of them (Compras uses one credit). The single clean video last. --}}
+                        <span class="font-display text-[30px] md:text-[34px] leading-[1.08] text-ivory">Gostou? Faça isto em todos os seus imóveis.</span>
+                        @php
+                            $packs = array_values(array_filter([
+                                ['plano' => 'pack10', 'nome' => 'Pack 10', 'selo' => 'PACK 10 · MAIS ESCOLHIDO', 'preco' => '100 €', 'porVideo' => '10 €', 'poupa' => '−50%', 'texto' => 'Este vídeo sem marca d’água + 9 para os próximos imóveis. Válido 12 meses.', 'principal' => true],
+                                ['plano' => 'pack5', 'nome' => 'Pack 5', 'selo' => 'PACK 5', 'preco' => '60 €', 'porVideo' => '12 €', 'poupa' => '−40%', 'texto' => 'Este vídeo sem marca d’água + 4 para os próximos imóveis. Válido 12 meses.', 'principal' => false],
+                            ], fn ($p) => (string) config('contentmachine.stripe.links.'.$p['plano']) !== ''));
+                        @endphp
+                        @foreach ($packs as $p)
+                            <div class="rounded-[16px] border-2 {{ $p['principal'] ? 'border-coral' : 'border-ivory/15' }} p-4 flex flex-col gap-1" wire:key="pack-{{ $p['plano'] }}">
+                                <span class="self-start text-[10px] tracking-[.14em] font-semibold px-2 py-0.5 rounded-full {{ $p['principal'] ? 'bg-coral/15 text-coral' : 'bg-ivory/10 text-[#C9CED6]' }}">{{ $p['selo'] }}</span>
+                                <span class="flex items-baseline gap-2 flex-wrap"><strong class="text-[26px] font-semibold text-ivory">{{ $p['preco'] }}</strong><span class="text-[13px] text-[#C9CED6]">{{ $p['porVideo'] }} por vídeo · <strong class="text-coral">{{ $p['poupa'] }}</strong></span></span>
+                                <span class="text-[13px] leading-snug text-[#C9CED6]">{{ $p['texto'] }}</span>
+                                <a href="{{ $stripe($p['plano'], $p['nome'].' ('.$p['preco'].')') }}" class="mt-2 {{ $p['principal'] ? $botao.' rounded-full !min-h-[48px]' : 'inline-flex items-center justify-center min-h-[44px] rounded-full border-[1.5px] border-ivory/35 text-ivory font-semibold hover:bg-ivory/5' }}">Quero o {{ mb_strtolower($p['nome']) === 'pack 10' ? 'pack de 10' : 'pack de 5' }}{{ $p['principal'] ? ' →' : '' }}</a>
+                            </div>
+                        @endforeach
+                        <div class="flex flex-col items-center md:items-start gap-2 text-[13px]">
+                            @if (! empty($pedido['semContacto']))
+                                <button type="button" wire:click="$set('pedirContacto', true)" class="text-cyan underline underline-offset-2 cursor-pointer">Só este vídeo, com o meu contacto e sem marca d’água · 20 €</button>
+                            @else
+                                <a href="{{ $stripe('limpo', 'Versão limpa deste vídeo (20 €)') }}" class="text-cyan underline underline-offset-2">Só este vídeo, sem marca d’água · 20 €</a>
+                            @endif
+                            <x-descarregar :href="$pedido['descarregar']" class="text-[#AEB5C1] underline underline-offset-2">↓ Descarregar com marca d’água</x-descarregar>
+                        </div>
                         <div class="flex flex-wrap justify-center md:justify-start gap-x-5 gap-y-2 text-[13px]">
-                            <a href="{{ $stripe('pack10', 'Pack 10 (100 €)') }}" class="text-cyan underline underline-offset-2">Pack 10 · 10 €/vídeo</a>
                             @if ($pedido['convite'] ?? null)
                                 <button type="button" x-data x-on:click="document.getElementById('convite').toggleAttribute('open'); document.getElementById('convite').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="text-cyan underline underline-offset-2 cursor-pointer">Grátis: convidar um colega</button>
                             @endif
@@ -205,7 +219,7 @@
                             Foto (opcional)
                             <input type="file" accept="image/*" wire:model="fotoContacto" class="sr-only">
                         </label>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="guardarContacto,fotoContacto" class="{{ $botao }} rounded-full whitespace-nowrap">Continuar para pagar · 10 €</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="guardarContacto,fotoContacto" class="{{ $botao }} rounded-full whitespace-nowrap">Continuar para pagar · 20 €</button>
                         <p class="text-xs text-center text-[#8B95A7]">O vídeo é refeito com o seu contacto no fim, sem marca d’água.</p>
                     </form>
                 </div>

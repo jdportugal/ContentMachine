@@ -799,7 +799,7 @@ class Landing extends Component
         DB::table('leads')->where('id', $lead->id)->update(['clip_id' => $novo->id, 'nome' => $this->nomeContacto, 'telefone' => $this->telefoneContacto,
             'pronto_em' => null, 'updated_at' => now()]);
         $this->pedirContacto = false;
-        $link = (string) config('contentmachine.stripe.links.'.($this->blackFriday && isset(config('contentmachine.promocoes.black_friday.packs')[$this->packBf]) ? $this->packBf : 'primeiro'));
+        $link = (string) config('contentmachine.stripe.links.'.($this->blackFriday && isset(config('contentmachine.promocoes.black_friday.packs')[$this->packBf]) ? $this->packBf : 'limpo'));
         if ($link === '') {
             return null;
         }
