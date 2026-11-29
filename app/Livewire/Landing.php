@@ -159,6 +159,15 @@ class Landing extends Component
     /** 'sem-resultados' | 'erro' | '' after a search or a listing read. */
     public string $avisoProcura = '';
 
+    /**
+     * "Onde lhe enviamos o vídeo?": name and email, asked right after the agency and before
+     * the listing, so a visitor who leaves without a video is still someone we can write to
+     * (one reminder, leads:lembrar-inicio). Kept in the session ('inicio') once given.
+     */
+    public string $nomeInicio = '';
+
+    public string $emailInicio = '';
+
     public function mount(Convites $convites): void
     {
         // "Fazer vídeo grátis" on the home page (?escolher=1): always the question, whatever was picked or asked before.
@@ -166,6 +175,15 @@ class Landing extends Component
             session()->forget(['agencia', 'lead_id']);
         }
         $this->leadId = session('lead_id');
+        // The reminder's link (signed, so the email isn't in the address): the name and email they gave.
+        if (($retomar = (int) request()->query('retomar')) && request()->hasValidSignature()
+            && ($ev = DB::table('landing_eventos')->where('id', $retomar)->where('tipo', 'email-inicio')->first())) {
+            session(['inicio' => ['nome' => (string) ($ev->nota ?? ''), 'email' => (string) $ev->email, 'agencia' => (string) ($ev->agencia ?? '')]]);
+            if (! request()->query('agencia') && isset(self::AGENCIAS[(string) $ev->agencia])) {
+                session(['agencia' => $ev->agencia]);
+            }
+        }
+        $this->retomarInicio();
         // Arrived by a colleague's invite link: remember whose, for the video they ask for.
         if (($codigo = request()->query('convite')) && ($quem = $convites->convidante((string) $codigo))) {
             if (session('convite') !== $quem->convite) {
@@ -575,6 +593,73 @@ class Landing extends Component
     {
         session()->forget('lead_id');
         $this->reset('anuncio', 'consentimento', 'marketing', 'email', 'emailVideo', 'leadId', 'jaTeve', 'enviado', 'modo', 'fotos', 'videos', 'sobreFotos', 'imovelEscolhido', 'pedirContacto');
+        $this->retomarInicio();
+    }
+
+    /** The name and email given at the start (session 'inicio'): the video's email, and the name to search by. */
+    private function retomarInicio(): void
+    {
+        $inicio = (array) session('inicio', []);
+        if (($inicio['email'] ?? '') === '') {
+            return;
+        }
+        $this->emailVideo = (string) $inicio['email'];
+        $this->nomeConsultor = $this->nomeConsultor !== '' ? $this->nomeConsultor : (string) ($inicio['nome'] ?? '');
+    }
+
+    /** Whether the page asks "Onde lhe enviamos o vídeo?" now: an agency we read, nothing asked yet, no email given. */
+    public function precisaEmail(): bool
+    {
+        return $this->agencia !== '' && (self::AGENCIAS[$this->agencia]['lemos'] ?? false)
+            && $this->leadId === null && ! $this->jaTeve && $this->anuncio === '' && $this->modo === ''
+            && empty(session('inicio.email'));
+    }
+
+    /**
+     * The name and email, before the listing. Then straight to the listings found by that
+     * name where the agency has a search (RE/MAX, iad, Century 21), else "Qual é o imóvel?".
+     */
+    public function comecar(): void
+    {
+        if ($this->site !== '') {
+            $this->bot = true;
+
+            return;
+        }
+        $this->nomeInicio = trim((string) preg_replace('/\s+/u', ' ', $this->nomeInicio));
+        $this->emailInicio = mb_strtolower(trim($this->emailInicio));
+        $this->validate([
+            'nomeInicio' => ['required', 'string', 'min:3', 'max:80', 'not_regex:/(https?:|www\.|@|\/)/i'],
+            'emailInicio' => ['required', 'email:rfc', 'max:255'],
+        ], [
+            'nomeInicio.required' => 'Escreva o seu nome.',
+            'nomeInicio.min' => 'Escreva o seu nome.',
+            'nomeInicio.not_regex' => 'Escreva só o seu nome.',
+            'emailInicio.required' => 'Escreva o seu email: é para lá que enviamos o vídeo.',
+            'emailInicio.email' => 'Este email não parece estar certo.',
+        ]);
+        if (RateLimiter::tooManyAttempts($chave = 'inicio:'.request()->ip(), 20)) {
+            $this->addError('emailInicio', 'Recebemos muitos pedidos deste endereço. Tente novamente daqui a uma hora.');
+
+            return;
+        }
+        RateLimiter::hit($chave, 3600);
+        session(['inicio' => ['nome' => $this->nomeInicio, 'email' => $this->emailInicio, 'agencia' => $this->agencia]]);
+        $this->emailVideo = $this->emailInicio;
+        if ($this->marketing) {
+            $this->email = $this->emailInicio;
+        }
+        $this->registar('email-inicio', ['email' => $this->emailInicio, 'nota' => mb_substr($this->nomeInicio, 0, 255)]);
+        if ($this->marketing) {
+            // The consent, word for word, even if they never get as far as a video (the lead keeps its own copy).
+            $this->registar('inicio-marketing', ['email' => $this->emailInicio, 'nota' => mb_substr(self::MARKETING, 0, 255)]);
+        }
+        $this->resetErrorBag();
+        if (\App\Services\RealEstate\ConsultoresPorNome::para($this->agencia)) {
+            $this->modo = 'nome';
+            $this->nomeConsultor = $this->nomeInicio;
+            app()->call([$this, 'procurarConsultor']);
+        }
     }
 
     /** The current lead's reel, as the hero card shows it. */

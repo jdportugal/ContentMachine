@@ -35,8 +35,9 @@ class LeadsTest extends TestCase
     {
         // First the question and nothing else; the form, prices and the rest are on the agency's page.
         $this->get('/video-gratis')->assertOk()->assertSee('O vídeo do seu imóvel')->assertSee('Em que agência trabalha?')->assertDontSee('Peça o seu vídeo grátis')->assertDontSee('Perguntas frequentes')->assertDontSee('Oferta de lançamento');
-        $this->get('/video-gratis?agencia=remax')->assertOk()->assertSee('Qual é o imóvel?')->assertSee('Tenho o link')->assertSee('Procurar pelo meu nome')
-            ->assertSee('Carregar fotos')->assertSee('Lembrar-me mais tarde')->assertDontSee('Perguntas frequentes');
+        // Then where to send the video, before anything about the listing.
+        $this->get('/video-gratis?agencia=remax')->assertOk()->assertSee('Onde lhe enviamos o vídeo?')->assertSee('Ver os meus imóveis')
+            ->assertDontSee('Qual é o imóvel?')->assertDontSee('Perguntas frequentes');
     }
 
     public function test_the_demo_listing_has_a_page_and_reads_without_fetching(): void
