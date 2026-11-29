@@ -48,10 +48,11 @@ class ProcurarPeloNomeTest extends TestCase
     {
         $this->remax();
         Queue::fake();
+        // The name and email first: the search runs on that name straight away.
         Livewire::test(Landing::class)->call('escolher', 'remax')
-            ->assertSee('Procurar pelo meu nome')
-            ->call('mudarModo', 'nome')->assertSet('modo', 'nome')
-            ->set('nomeConsultor', 'Clélio Garcia')->call('procurarConsultor')
+            ->assertSee('Ver os meus imóveis')
+            ->set(['nomeInicio' => 'Clélio Garcia', 'emailInicio' => 'clelio@example.com'])->call('comecar')
+            ->assertSet('modo', 'nome')->assertSet('nomeConsultor', 'Clélio Garcia')->assertSee('É você?')
             ->assertSee('Clélio Garcia')->assertSee('RE/MAX Azor Estate')->assertDontSee('Rita Garcia')
             ->call('escolherConsultor', '126941022')
             ->assertSee('Moradia T3 em Sé')->assertSee('250 000 €')->assertSee('Apartamento T2 em Praia da Vitória')
@@ -61,7 +62,8 @@ class ProcurarPeloNomeTest extends TestCase
             ->assertSee('Estamos a fazer o seu vídeo');
 
         Queue::assertPushed(ImportListingJob::class, fn ($j) => $j->url === 'https://remax.pt/pt/imoveis/venda-moradia-t3-angra-do-heroismo-se/126941022-22');
-        $this->assertSame(['procura-nome', 'escolha-consultor', 'escolha-imovel'], DB::table('landing_eventos')->where('tipo', '!=', 'escolha')->orderBy('id')->pluck('tipo')->all());
+        $this->assertSame(['email-inicio', 'procura-nome', 'escolha-consultor', 'escolha-imovel'], DB::table('landing_eventos')->where('tipo', '!=', 'escolha')->orderBy('id')->pluck('tipo')->all());
+        $this->assertSame('clelio@example.com', DB::table('leads')->sole()->email_video);
         // Only ids from the search can be picked.
         Livewire::test(Landing::class)->call('escolher', 'remax')->call('escolherConsultor', '999999999')->assertSet('consultorEscolhido', '');
     }
@@ -94,7 +96,7 @@ class ProcurarPeloNomeTest extends TestCase
         ]);
 
         Livewire::test(Landing::class)->call('escolher', 'iad')
-            ->assertSee('Procurar pelo meu nome')->call('mudarModo', 'nome')->assertSet('modo', 'nome')->assertSee('Como aparece na iad Portugal')
+            ->assertSee('O seu nome, como aparece na iad Portugal')->call('mudarModo', 'nome')->assertSet('modo', 'nome')->assertSee('Como aparece na iad Portugal')
             ->set('nomeConsultor', 'Sandra Marisa Silva')->call('procurarConsultor')
             ->assertSee('Sandra Silva')->assertSee('iad Portugal · Ericeira')
             ->call('escolherConsultor', 'sandra.silva');
