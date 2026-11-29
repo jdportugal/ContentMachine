@@ -156,6 +156,12 @@ class Landing extends Component
     /** The listing picked from their list, shown above the button. */
     public string $imovelEscolhido = '';
 
+    /** The listing picked from the agent's list, waiting for "Criar o vídeo deste imóvel" (its id). */
+    public string $imovelPorConfirmar = '';
+
+    /** When the agent was picked (microtime): a tap on a listing within a second of it is the same tap landing twice. */
+    public float $consultorEm = 0;
+
     /** 'sem-resultados' | 'erro' | '' after a search or a listing read. */
     public string $avisoProcura = '';
 
@@ -466,7 +472,7 @@ class Landing extends Component
             'nomeConsultor.required' => 'Escreva o seu nome.',
             'nomeConsultor.min' => 'Escreva pelo menos o primeiro e o último nome.',
         ]);
-        $this->reset('consultores', 'consultorEscolhido', 'imoveis', 'avisoProcura');
+        $this->reset('consultores', 'consultorEscolhido', 'imoveis', 'avisoProcura', 'imovelPorConfirmar', 'consultorEm');
         if (! RateLimiter::attempt('procura-nome:'.request()->ip(), 30, fn () => true, 3600)) {
             $this->avisoProcura = 'erro';
 
@@ -480,8 +486,36 @@ class Landing extends Component
 
             return;
         }
+        $this->consultores = self::porSemelhanca($this->consultores, $this->nomeConsultor);
         $this->avisoProcura = $this->consultores === [] ? 'sem-resultados' : '';
         $this->registar('procura-nome', ['nota' => count($this->consultores).' resultados']);
+    }
+
+    /**
+     * The agents found, the name as typed first: "Paulo Alexandre" before "Alexandre Paulo",
+     * whose words are the same in another order (2026-11-29, the wrong one was picked).
+     *
+     * @param  list<array{id: string, nome: string, agencia: string}>  $lista
+     * @return list<array{id: string, nome: string, agencia: string}>
+     */
+    public static function porSemelhanca(array $lista, string $nome): array
+    {
+        $norm = fn (string $t) => trim(preg_replace('/\s+/', ' ', mb_strtolower(\Illuminate\Support\Str::ascii($t))));
+        $procura = $norm($nome);
+        $nota = function (array $c) use ($norm, $procura): int {
+            $n = $norm($c['nome']);
+
+            return match (true) {
+                $n === $procura => 0,
+                str_starts_with($n, $procura) => 1,
+                str_contains($n, $procura) => 2,
+                default => 3,
+            };
+        };
+        $ordem = array_keys($lista);
+        usort($ordem, fn ($a, $b) => [$nota($lista[$a]), $a] <=> [$nota($lista[$b]), $b]);
+
+        return array_values(array_map(fn ($k) => $lista[$k], $ordem));
     }
 
     /** The agent picked themselves: their newest listings. */
@@ -492,6 +526,8 @@ class Landing extends Component
             return;
         }
         $this->consultorEscolhido = $id;
+        $this->consultorEm = microtime(true);
+        $this->imovelPorConfirmar = '';
         $this->avisoProcura = '';
         try {
             $this->imoveis = $rede->imoveis($id);
@@ -508,25 +544,54 @@ class Landing extends Component
     /** A listing picked from the agent's list: it becomes the link, ready for "Criar vídeo grátis". */
     public function escolherImovel(string $ref): void
     {
+        // The listings appear where the agents were: a double tap on an agent lands on a listing
+        // the visitor never saw (2026-11-29: a video of someone else's flat). Such a tap is ignored.
+        if ($this->consultorEm > 0 && microtime(true) - $this->consultorEm < 1.2) {
+            return;
+        }
         foreach ($this->imoveis as $i) {
             if ($i['id'] === $ref && ! empty($i['url'])) {
-                $this->anuncio = $i['url'];
-                $this->imovelEscolhido = $i['titulo'].(! empty($i['preco']) ? ' · '.number_format((int) $i['preco'], 0, ',', ' ').' €' : '');
-                $this->modo = 'link';
+                $this->imovelPorConfirmar = $ref;
                 $this->resetErrorBag();
                 $this->registar('escolha-imovel', ['anuncio' => $i['url']]);
-                app()->call([$this, 'pedir']);   // one tap: the listing is the answer
 
                 return;
             }
         }
     }
 
+    /** "Criar o vídeo deste imóvel": the listing picked is the link, and the video is asked for. */
+    public function confirmarImovel(): void
+    {
+        foreach ($this->imoveis as $i) {
+            if ($i['id'] === $this->imovelPorConfirmar && ! empty($i['url'])) {
+                $this->anuncio = $i['url'];
+                $this->imovelEscolhido = $i['titulo'].(! empty($i['preco']) ? ' · '.number_format((int) $i['preco'], 0, ',', ' ').' €' : '');
+                $this->modo = 'link';
+                $this->resetErrorBag();
+                app()->call([$this, 'pedir']);
+
+                return;
+            }
+        }
+    }
+
+    /** "Não sou eu" / "Não é este": back to the agents found, or to the listings. */
+    public function naoEEste(): void
+    {
+        if ($this->imovelPorConfirmar !== '') {
+            $this->imovelPorConfirmar = '';
+
+            return;
+        }
+        $this->reset('consultorEscolhido', 'imoveis', 'consultorEm');
+    }
+
     /** Back to the question. */
     public function trocar(): void
     {
         session()->forget('agencia');
-        $this->reset('agencia', 'enviado', 'contacto', 'nomeAgencia', 'anuncio', 'jaTeve', 'modo', 'nomeConsultor', 'consultores', 'consultorEscolhido', 'imoveis', 'imovelEscolhido', 'avisoProcura');
+        $this->reset('agencia', 'enviado', 'contacto', 'nomeAgencia', 'anuncio', 'jaTeve', 'modo', 'nomeConsultor', 'consultores', 'consultorEscolhido', 'imoveis', 'imovelEscolhido', 'imovelPorConfirmar', 'consultorEm', 'avisoProcura');
         $this->resetErrorBag();
     }
 

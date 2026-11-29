@@ -359,7 +359,7 @@
 
         @elseif ($modo === 'nome' && $porNome)
             <button type="button" wire:click="mudarModo('')" class="{{ $voltar }}">← Voltar</button>
-            <h1 class="mt-3 {{ $pergunta }}">{{ $consultorEscolhido !== '' && $imoveis !== [] ? 'Qual é o imóvel?' : ($consultores !== [] ? 'É você?' : 'O seu nome?') }}</h1>
+            <h1 class="mt-3 {{ $pergunta }}">{{ $imovelPorConfirmar !== '' ? 'É este?' : ($consultorEscolhido !== '' && $imoveis !== [] ? 'Qual é o imóvel?' : ($consultores !== [] ? 'É você?' : 'O seu nome?')) }}</h1>
             <form wire:submit="procurarConsultor" class="mt-7 flex items-end gap-3" novalidate>
                 <input id="nomeConsultor" type="text" wire:model="nomeConsultor" placeholder="Como aparece na {{ $nomeAg }}" autocomplete="name" maxlength="80" class="{{ $linha }} flex-1">
                 <button type="submit" wire:loading.attr="disabled" wire:target="procurarConsultor" class="{{ $botao }} !min-h-[48px] !px-5">
@@ -368,7 +368,11 @@
             </form>
             @error('nomeConsultor') <p class="mt-2 text-[13px] text-coral">{{ $message }}</p> @enderror
             @if ($avisoProcura === 'sem-resultados')
-                <p class="mt-3 text-[13px] text-[#C9CED6]">Não encontrámos. <button type="button" wire:click="mudarModo('link')" class="text-cyan underline cursor-pointer">Colar o link</button></p>
+                <div class="mt-5 p-4 rounded-[14px] bg-navy-2 border border-ivory/12">
+                    <p class="text-[15px] text-ivory">Não encontrámos «{{ $nomeConsultor }}» na {{ $nomeAg }}.</p>
+                    <p class="mt-1 text-[13px] text-[#C9CED6]">Cole o link de um anúncio seu e fazemos o vídeo na mesma.</p>
+                    <button type="button" wire:click="mudarModo('link')" class="mt-4 {{ $botao }}">Colar o link do anúncio →</button>
+                </div>
             @elseif ($avisoProcura === 'erro')
                 <p class="mt-3 text-[13px] text-coral">Não conseguimos procurar agora. <button type="button" wire:click="mudarModo('link')" class="underline cursor-pointer">Colar o link</button></p>
             @endif
@@ -381,9 +385,30 @@
                         </button>
                     @endforeach
                 </div>
+                <p class="mt-4 text-[13px] text-[#C9CED6]">Não está na lista? <button type="button" wire:click="mudarModo('link')" class="text-cyan underline cursor-pointer">Colar o link do anúncio</button></p>
             @endif
-            <p wire:loading wire:target="escolherConsultor,escolherImovel" class="mt-3 text-[13px] text-cyan">Um momento…</p>
-            @if ($consultorEscolhido !== '' && $avisoProcura === '')
+            <p wire:loading wire:target="escolherConsultor,escolherImovel,confirmarImovel" class="mt-3 text-[13px] text-cyan">Um momento…</p>
+            @php($porConfirmar = collect($imoveis)->firstWhere('id', $imovelPorConfirmar))
+            @php($quem = collect($consultores)->firstWhere('id', $consultorEscolhido))
+            @if ($consultorEscolhido !== '' && $avisoProcura === '' && $porConfirmar)
+                <div class="mt-5 p-3 rounded-[14px] bg-navy-2 border border-cyan">
+                    <div class="flex items-center gap-3">
+                        @if ($porConfirmar['foto'])
+                            <img src="{{ $porConfirmar['foto'] }}" alt="" class="shrink-0 w-20 h-20 rounded-[10px] object-cover">
+                        @endif
+                        <span class="min-w-0"><span class="block text-[15px] text-ivory">{{ $porConfirmar['titulo'] }}</span>
+                            @if (! empty($porConfirmar['preco']))<span class="block text-[13px] text-[#8B95A7]">{{ number_format((int) $porConfirmar['preco'], 0, ',', ' ') }} €</span>@endif</span>
+                    </div>
+                </div>
+                <button type="button" wire:click="confirmarImovel" wire:loading.attr="disabled" wire:target="confirmarImovel,pedir" class="mt-5 {{ $botao }}">
+                    <span wire:loading.remove wire:target="confirmarImovel,pedir">Criar o vídeo deste imóvel →</span><span wire:loading wire:target="confirmarImovel,pedir">A enviar…</span>
+                </button>
+                <p class="mt-3 text-[13px]"><button type="button" wire:click="naoEEste" class="text-cyan underline cursor-pointer">Não é este</button></p>
+                <p class="mt-3 text-[11px] text-[#8B95A7]">Ao pedir, confirma que é o consultor deste anúncio e aceita os <a href="{{ route('termos') }}" target="_blank" class="underline">termos</a> e a <a href="{{ route('privacidade') }}" target="_blank" class="underline">privacidade</a>.</p>
+            @elseif ($consultorEscolhido !== '' && $avisoProcura === '')
+                @if ($quem)
+                    <p class="mt-4 text-[13px] text-[#C9CED6]">{{ $quem['nome'] }} · {{ $quem['agencia'] }} · <button type="button" wire:click="naoEEste" class="text-cyan underline cursor-pointer">Não sou eu</button></p>
+                @endif
                 @if ($imoveis === [])
                     <p class="mt-4 text-[13px] text-[#C9CED6]">Não encontrámos imóveis seus à venda. <button type="button" wire:click="mudarModo('link')" class="text-cyan underline cursor-pointer">Colar o link</button></p>
                 @else

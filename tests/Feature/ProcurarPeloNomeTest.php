@@ -56,13 +56,19 @@ class ProcurarPeloNomeTest extends TestCase
             ->assertSee('Clélio Garcia')->assertSee('RE/MAX Azor Estate')->assertDontSee('Rita Garcia')
             ->call('escolherConsultor', '126941022')
             ->assertSee('Moradia T3 em Sé')->assertSee('250 000 €')->assertSee('Apartamento T2 em Praia da Vitória')
+            // A second tap landing on a listing right after the agent was picked is ignored.
+            ->call('escolherImovel', '126941022-22')->assertSet('imovelPorConfirmar', '')
+            ->set('consultorEm', 0)
             ->call('escolherImovel', '126941022-22')
-            // One tap on the listing asks for its video.
+            // The listing is shown again before its video is asked for.
+            ->assertSee('É este?')->assertSee('Criar o vídeo deste imóvel')->assertSet('anuncio', '')
+            ->call('naoEEste')->assertSee('Qual é o imóvel?')
+            ->call('escolherImovel', '126941022-22')->call('confirmarImovel')
             ->assertHasNoErrors()->assertSet('anuncio', 'https://remax.pt/pt/imoveis/venda-moradia-t3-angra-do-heroismo-se/126941022-22')
             ->assertSee('Estamos a fazer o seu vídeo');
 
         Queue::assertPushed(ImportListingJob::class, fn ($j) => $j->url === 'https://remax.pt/pt/imoveis/venda-moradia-t3-angra-do-heroismo-se/126941022-22');
-        $this->assertSame(['email-inicio', 'procura-nome', 'escolha-consultor', 'escolha-imovel'], DB::table('landing_eventos')->where('tipo', '!=', 'escolha')->orderBy('id')->pluck('tipo')->all());
+        $this->assertSame(['email-inicio', 'procura-nome', 'escolha-consultor', 'escolha-imovel', 'escolha-imovel'], DB::table('landing_eventos')->where('tipo', '!=', 'escolha')->orderBy('id')->pluck('tipo')->all());
         $this->assertSame('clelio@example.com', DB::table('leads')->sole()->email_video);
         // Only ids from the search can be picked.
         Livewire::test(Landing::class)->call('escolher', 'remax')->call('escolherConsultor', '999999999')->assertSet('consultorEscolhido', '');
@@ -125,9 +131,25 @@ class ProcurarPeloNomeTest extends TestCase
             ->assertSee('Sandra Silva')->assertSee('CENTURY 21 Realty Art M&amp;J', false)->assertDontSee('Rui Costa')
             ->call('escolherConsultor', 'sandra-asilva')
             ->assertSee('Apartamento T4 em Olivais, Lisboa')->assertSee('360 000 €')->assertSee('Moradia T3')->assertDontSee('500 000 €')   // a hidden price stays hidden
-            ->call('escolherImovel', 'C0223-10424')
+            ->set('consultorEm', 0)->call('escolherImovel', 'C0223-10424')->call('confirmarImovel')
             ->assertHasNoErrors()->assertSet('anuncio', 'https://www.century21.pt/ref/C0223-10424');
 
         Queue::assertPushed(ImportListingJob::class, fn ($j) => $j->url === 'https://www.century21.pt/ref/C0223-10424');
+    }
+
+    public function test_the_name_as_typed_comes_first_and_a_search_with_no_results_offers_the_link(): void
+    {
+        $lista = [
+            ['id' => '1', 'nome' => 'Alexandre Paulo', 'agencia' => 'RE/MAX Vantagem Ribatejo'],
+            ['id' => '2', 'nome' => 'Paulo Alexandre', 'agencia' => 'RE/MAX Na Linha'],
+        ];
+        $this->assertSame(['2', '1'], array_column(Landing::porSemelhanca($lista, 'paulo  alexandre'), 'id'));
+
+        Cache::flush();
+        Http::fake(['remax.pt/api/Reference/UserAutocompleteSearch*' => Http::response(['results' => []])]);
+        Livewire::test(Landing::class)->call('escolher', 'remax')->call('mudarModo', 'nome')
+            ->set('nomeConsultor', 'Ricardo Soledade')->call('procurarConsultor')
+            ->assertSet('avisoProcura', 'sem-resultados')->assertSee('Não encontrámos «Ricardo Soledade» na RE/MAX')->assertSee('Colar o link do anúncio')
+            ->call('mudarModo', 'link')->assertSet('modo', 'link');
     }
 }
