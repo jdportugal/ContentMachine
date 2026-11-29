@@ -591,6 +591,11 @@ class Landing extends Component
     /** Ask for another listing's video (the session forgets the current one). */
     public function outro(): void
     {
+        // Asking for another video: the email that came with this one is the email already given.
+        $antes = $this->leadId ? DB::table('leads')->find($this->leadId) : null;
+        if ($antes && empty(session('inicio.email')) && ($e = (string) ($antes->email_video ?: $antes->email ?: $antes->convite_email ?: '')) !== '') {
+            session(['inicio' => ['nome' => (string) ($antes->nome ?? ''), 'email' => mb_strtolower($e), 'agencia' => $this->agencia]]);
+        }
         session()->forget('lead_id');
         $this->reset('anuncio', 'consentimento', 'marketing', 'email', 'emailVideo', 'leadId', 'jaTeve', 'enviado', 'modo', 'fotos', 'videos', 'sobreFotos', 'imovelEscolhido', 'pedirContacto');
         $this->retomarInicio();

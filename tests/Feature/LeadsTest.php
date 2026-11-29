@@ -181,10 +181,12 @@ class LeadsTest extends TestCase
     public function test_the_page_shows_the_video_once_rendered(): void
     {
         $lead = $this->leadCom(ClipRecord::STATUS_DONE);
+        DB::table('leads')->update(['email_video' => 'ana@example.com']);
 
         Livewire::test(Landing::class)
             ->assertSee('Publique-o já.')->assertSee('Descarregar MP4')
-            ->call('outro')->assertSee('Qual é o imóvel?');
+            // Their email is already known from the first video: straight to the next listing.
+            ->call('outro')->assertSee('Qual é o imóvel?')->assertDontSee('Onde lhe enviamos o vídeo?');
         $this->assertNull(session('lead_id'));
 
         $this->get('/v/'.$lead->id)->assertForbidden();
