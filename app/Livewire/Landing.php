@@ -487,6 +487,7 @@ class Landing extends Component
             return;
         }
         $this->consultores = self::porSemelhanca($this->consultores, $this->nomeConsultor);
+        $this->consultorEm = microtime(true);   // the list appears where the button was: taps right after it are not a choice
         $this->avisoProcura = $this->consultores === [] ? 'sem-resultados' : '';
         $this->registar('procura-nome', ['nota' => count($this->consultores).' resultados']);
     }
@@ -523,6 +524,11 @@ class Landing extends Component
     {
         $rede = \App\Services\RealEstate\ConsultoresPorNome::para($this->agencia);
         if (! $rede || ! in_array($id, array_column($this->consultores, 'id'), true)) {
+            return;
+        }
+        // Taps made while the search was loading land on the list once it appears (2026-11-29: Paulo
+        // typed his name and email, and a stranger's flat was chosen for him). They are not a choice.
+        if ($this->consultorEm > 0 && $this->consultorEscolhido === '' && microtime(true) - $this->consultorEm < 1.2) {
             return;
         }
         $this->consultorEscolhido = $id;

@@ -54,6 +54,9 @@ class ProcurarPeloNomeTest extends TestCase
             ->set(['nomeInicio' => 'Clélio Garcia', 'emailInicio' => 'clelio@example.com'])->call('comecar')
             ->assertSet('modo', 'nome')->assertSet('nomeConsultor', 'Clélio Garcia')->assertSee('É você?')
             ->assertSee('Clélio Garcia')->assertSee('RE/MAX Azor Estate')->assertDontSee('Rita Garcia')
+            // A tap landing on the list as it appears (taps made while it loaded) does not pick anyone.
+            ->call('escolherConsultor', '126941022')->assertSet('consultorEscolhido', '')
+            ->set('consultorEm', 0)
             ->call('escolherConsultor', '126941022')
             ->assertSee('Moradia T3 em Sé')->assertSee('250 000 €')->assertSee('Apartamento T2 em Praia da Vitória')
             // A second tap landing on a listing right after the agent was picked is ignored.
@@ -105,7 +108,7 @@ class ProcurarPeloNomeTest extends TestCase
             ->assertSee('O seu nome, como aparece na iad Portugal')->call('mudarModo', 'nome')->assertSet('modo', 'nome')->assertSee('Como aparece na iad Portugal')
             ->set('nomeConsultor', 'Sandra Marisa Silva')->call('procurarConsultor')
             ->assertSee('Sandra Silva')->assertSee('iad Portugal · Ericeira')
-            ->call('escolherConsultor', 'sandra.silva');
+            ->set('consultorEm', 0)->call('escolherConsultor', 'sandra.silva');
         $this->assertNotSame([], app(\App\Services\RealEstate\IadConsultores::class)->imoveis('sandra.silva'));
         $this->assertSame([], app(\App\Services\RealEstate\IadConsultores::class)->imoveis('../etc'));
     }
@@ -129,7 +132,7 @@ class ProcurarPeloNomeTest extends TestCase
         Livewire::test(Landing::class)->call('escolher', 'century21')
             ->call('mudarModo', 'nome')->set('nomeConsultor', 'sandra silva')->call('procurarConsultor')
             ->assertSee('Sandra Silva')->assertSee('CENTURY 21 Realty Art M&amp;J', false)->assertDontSee('Rui Costa')
-            ->call('escolherConsultor', 'sandra-asilva')
+            ->set('consultorEm', 0)->call('escolherConsultor', 'sandra-asilva')
             ->assertSee('Apartamento T4 em Olivais, Lisboa')->assertSee('360 000 €')->assertSee('Moradia T3')->assertDontSee('500 000 €')   // a hidden price stays hidden
             ->set('consultorEm', 0)->call('escolherImovel', 'C0223-10424')->call('confirmarImovel')
             ->assertHasNoErrors()->assertSet('anuncio', 'https://www.century21.pt/ref/C0223-10424');
