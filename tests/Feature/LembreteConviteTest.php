@@ -15,7 +15,7 @@ class LembreteConviteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config()->set('contentmachine.stripe.links', ['avulso' => '', 'pack10' => '', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro']);
+        config()->set('contentmachine.stripe.links', ['avulso' => '', 'pack10' => '', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro', 'limpo' => 'https://buy.stripe.com/limpo']);
     }
 
     private function lead(array $mais = []): int
@@ -52,7 +52,8 @@ class LembreteConviteTest extends TestCase
         $this->assertStringContainsString('Olá Ana', $html);
         $this->assertStringContainsString('https://wa.me/?text=', $html);
         $this->assertStringContainsString('utm_campaign=convite-colega', $html);
-        $this->assertStringContainsString('buy.stripe.com/primeiro', $html);
+        $this->assertStringContainsString('buy.stripe.com/limpo', $html);
+        $this->assertStringContainsString('fica por 20 €', $html);
         $this->assertStringContainsString('/emails/cancelar/'.$id, $html);
         $this->assertStringContainsString('One-Click', $m->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString());
 

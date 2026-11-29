@@ -48,7 +48,8 @@ class AvisoPronto
             'video' => URL::signedRoute('lead.video', ['lead' => $lead->id]),
             'descarregar' => URL::signedRoute('lead.video', ['lead' => $lead->id, 'download' => 1]),
             'limpo' => $limpo,
-            'oferta' => $limpo ? null : self::stripe('primeiro', $lead),
+            'oferta' => $limpo ? null : self::stripe('limpo', $lead),
+            'pack5' => $limpo ? null : self::stripe('pack5', $lead),
             'pack' => $limpo ? null : self::stripe('pack10', $lead),
             'convite' => $limpo ? null : $this->convites->link($lead, 'email-pronto'),
         ])->render();

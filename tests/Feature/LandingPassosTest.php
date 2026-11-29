@@ -25,7 +25,7 @@ class LandingPassosTest extends TestCase
     {
         parent::setUp();
         Storage::fake((string) config('contentmachine.clips.disk'));
-        config()->set('contentmachine.stripe.links', ['avulso' => '', 'pack10' => 'https://buy.stripe.com/pack10', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro']);
+        config()->set('contentmachine.stripe.links', ['avulso' => '', 'pack10' => 'https://buy.stripe.com/pack10', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro', 'limpo' => 'https://buy.stripe.com/limpo', 'pack5' => 'https://buy.stripe.com/pack5']);
     }
 
     private function fotos(int $n): array
@@ -82,11 +82,11 @@ class LandingPassosTest extends TestCase
         $antigo->update(['status' => ClipRecord::STATUS_DONE, 'output_path' => $f = tempnam(sys_get_temp_dir(), 'v')]);
 
         // No contact at the end yet: the one button adds it and takes the watermark off.
-        $c = Livewire::test(Landing::class)->assertSee('Adicionar o meu contacto')->assertDontSee('Tirar a marca d’água · 10 €')
+        $c = Livewire::test(Landing::class)->assertSee('Só este vídeo, com o meu contacto e sem marca d’água · 20 €')->assertDontSee('Só este vídeo, sem marca d’água · 20 €')
             ->call('$set', 'pedirContacto', true)->assertSee('O seu contacto')
             ->call('guardarContacto')->assertHasErrors(['nomeContacto', 'telefoneContacto'])
             ->set(['nomeContacto' => 'Ana  Silva', 'telefoneContacto' => '912 345 678'])->call('guardarContacto')->assertHasNoErrors()
-            ->assertRedirect('https://buy.stripe.com/primeiro?client_reference_id=lead-'.$lead->id.'&locale=pt');
+            ->assertRedirect('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id.'&locale=pt');
 
         $lead = DB::table('leads')->sole();
         $this->assertNotSame($antigo->id, $lead->clip_id);
@@ -112,8 +112,8 @@ class LandingPassosTest extends TestCase
         $lead = DB::table('leads')->sole();
         app(ClipStore::class)->find($lead->clip_id)->update(['status' => ClipRecord::STATUS_DONE, 'output_path' => tempnam(sys_get_temp_dir(), 'v')]);
 
-        Livewire::test(Landing::class)->assertSee('Tirar a marca d’água · 10 €')->assertDontSee('Adicionar o meu contacto')
-            ->assertSee('https://buy.stripe.com/primeiro?client_reference_id=lead-'.$lead->id, false)
+        Livewire::test(Landing::class)->assertSee('Só este vídeo, sem marca d’água · 20 €')->assertDontSee('com o meu contacto')
+            ->assertSee('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, false)
             ->call('guardarContacto')->assertNoRedirect();
     }
 

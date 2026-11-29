@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** The video-ready email, and the launch offer (this video clean for 10 €) beside the pack. */
+/** The video-ready email and card: the packs first (with this video clean), the single clean video (20 €) last. */
 class VideoProntoTest extends TestCase
 {
     use RefreshDatabase;
@@ -23,7 +23,7 @@ class VideoProntoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config()->set('contentmachine.stripe.links', ['avulso' => 'https://buy.stripe.com/avulso', 'pack10' => 'https://buy.stripe.com/pack10', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro']);
+        config()->set('contentmachine.stripe.links', ['avulso' => 'https://buy.stripe.com/avulso', 'pack10' => 'https://buy.stripe.com/pack10', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro', 'limpo' => 'https://buy.stripe.com/limpo', 'pack5' => 'https://buy.stripe.com/pack5']);
     }
 
     /** Asks for the video (with $email in the optional box) and renders it. */
@@ -61,8 +61,11 @@ class VideoProntoTest extends TestCase
         $this->assertSame('ana@exemplo.pt', $enviados[0]->getTo()[0]->getAddress());
         $html = $enviados[0]->getHtmlBody();
         $this->assertStringContainsString('/v/'.$lead->id, $html);
-        $this->assertStringContainsString('https://buy.stripe.com/primeiro?client_reference_id=lead-'.$lead->id, $html);
+        $this->assertStringContainsString('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, $html);
         $this->assertStringContainsString('https://buy.stripe.com/pack10?client_reference_id=lead-'.$lead->id, $html);
+        $this->assertStringContainsString('https://buy.stripe.com/pack5?client_reference_id=lead-'.$lead->id, $html);
+        $this->assertStringContainsString('10 € por vídeo, −50%', $html);
+        $this->assertStringNotContainsString('10 €</strong>', $html);
         $this->assertStringContainsString('convite=', $html);
         $this->assertNotNull(DB::table('leads')->find($lead->id)->aviso_pronto_em);
     }
@@ -75,10 +78,12 @@ class VideoProntoTest extends TestCase
 
         session(['lead_id' => $lead->id]);
         Livewire::test(Landing::class)
-            ->assertSee('Tirar a marca d’água · 10 €')
-            ->assertSee('https://buy.stripe.com/primeiro?client_reference_id=lead-'.$lead->id, false)
-            ->assertSee('Pack 10 · 10 €/vídeo')
-            ->assertDontSee('Quero a versão limpa (20 €)');
+            ->assertSee('Gostou? Faça isto em todos os seus imóveis.')
+            ->assertSeeInOrder(['PACK 10 · MAIS ESCOLHIDO', '100 €', '10 € por vídeo', '−50%', 'PACK 5', '60 €', '12 € por vídeo', '−40%', 'Só este vídeo, sem marca d’água · 20 €'])
+            ->assertSee('https://buy.stripe.com/pack10?client_reference_id=lead-'.$lead->id, false)
+            ->assertSee('https://buy.stripe.com/pack5?client_reference_id=lead-'.$lead->id, false)
+            ->assertSee('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, false)
+            ->assertDontSee('Tirar a marca d’água · 10 €');
     }
 
     public function test_earlier_videos_get_the_email_on_request_only(): void

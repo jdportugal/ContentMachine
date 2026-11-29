@@ -185,6 +185,22 @@ class ComprasTest extends TestCase
         $this->assertSame(10, User::query()->where('email', 'ana@exemplo.pt')->sole()->creditos());
     }
 
+    public function test_a_pack_bought_from_a_free_video_cleans_it_with_one_of_its_credits(): void
+    {
+        $lead = $this->leadPronto(limpo: true);
+        $this->webhook($this->sessao(['id' => 'cs_test_3', 'amount_total' => 6000, 'client_reference_id' => 'lead-'.$lead->id, 'metadata' => ['videos' => '5']]))->assertOk();
+
+        $compra = DB::table('compras')->sole();
+        $this->assertSame([5, 1], [$compra->videos, $compra->videos_usados]);
+        $this->assertNotNull($compra->entregue_em);
+        $this->assertNotNull(DB::table('leads')->find($lead->id)->pago_em);
+        $this->assertSame(4, User::query()->where('email', 'ana@exemplo.pt')->sole()->creditos());
+
+        // A second purchase from the same, already clean, video keeps all its credits.
+        $this->webhook($this->sessao(['id' => 'cs_test_4', 'amount_total' => 10000, 'client_reference_id' => 'lead-'.$lead->id, 'metadata' => ['videos' => '10']]))->assertOk();
+        $this->assertSame(0, DB::table('compras')->where('sessao', 'cs_test_4')->value('videos_usados'));
+    }
+
     public function test_unpaid_sessions_are_ignored(): void
     {
         $this->webhook($this->sessao(['payment_status' => 'unpaid']))->assertOk();

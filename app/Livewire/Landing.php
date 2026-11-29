@@ -781,7 +781,7 @@ class Landing extends Component
         DB::table('leads')->where('id', $lead->id)->update(['clip_id' => $novo->id, 'nome' => $this->nomeContacto, 'telefone' => $this->telefoneContacto,
             'pronto_em' => null, 'updated_at' => now()]);
         $this->pedirContacto = false;
-        $link = (string) config('contentmachine.stripe.links.primeiro');
+        $link = (string) config('contentmachine.stripe.links.limpo');
         if ($link === '') {
             return null;
         }
