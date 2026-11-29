@@ -184,7 +184,7 @@ class LeadsTest extends TestCase
         DB::table('leads')->update(['email_video' => 'ana@example.com']);
 
         Livewire::test(Landing::class)
-            ->assertSee('Publique-o já.')->assertSee('Descarregar MP4')
+            ->assertSee('Publique-o já.')->assertSee('Descarregar com marca d’água')
             // Their email is already known from the first video: straight to the next listing.
             ->call('outro')->assertSee('Qual é o imóvel?')->assertDontSee('Onde lhe enviamos o vídeo?');
         $this->assertNull(session('lead_id'));
