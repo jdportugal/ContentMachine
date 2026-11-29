@@ -126,7 +126,7 @@
     --}}
     @php
         $estado = $pedido['estado'] ?? null;
-        $pct = $estado !== null ? 100 : ($jaTeve ? 100 : ($modo === '' ? 50 : 75));
+        $pct = $estado !== null ? 100 : ($jaTeve ? 100 : ($this->precisaEmail() ? 35 : ($modo === '' ? 55 : 75)));
         $opcao = 'w-full min-h-[64px] px-5 rounded-[16px] bg-ivory text-navy flex items-center gap-4 text-left text-[17px] font-semibold tracking-tight cursor-pointer border-2 border-transparent transition hover:border-cyan hover:-translate-y-0.5 focus:outline-none focus-visible:border-cyan focus-visible:ring-4 focus-visible:ring-cyan/30 disabled:opacity-60';
         $letra = 'shrink-0 w-8 h-8 rounded-[8px] border-[1.5px] border-[#B9B3A6] flex items-center justify-center text-[13px] font-semibold text-[#6B7280]';
         $pergunta = 'font-display text-[clamp(36px,5.4vw,52px)] leading-[1.04] font-normal text-ivory';
@@ -255,6 +255,30 @@
                 <button type="button" wire:click="outro" class="{{ $voltar }} self-start">← Outro anúncio</button>
             </div>
 
+        @elseif ($this->precisaEmail())
+            {{-- Antes do imóvel: o nome e o email. Quem sair daqui recebe um lembrete (leads:lembrar-inicio). --}}
+            <button type="button" wire:click="trocar" class="{{ $voltar }}">← {{ $nomeAg ?? 'Agência' }}</button>
+            <h1 class="mt-3 {{ $pergunta }}">Onde lhe enviamos o vídeo?</h1>
+            <p class="mt-3 text-[15px] text-[#C9CED6]">O vídeo do seu imóvel{{ $nomeAg ? ' '.$ag['da'] : '' }}, grátis e pronto em minutos.</p>
+            <form wire:submit="comecar" class="mt-7 flex flex-col gap-4" novalidate>
+                <input id="nomeInicio" type="text" wire:model="nomeInicio" placeholder="{{ $porNome && $nomeAg ? 'O seu nome, como aparece na '.$nomeAg : 'O seu nome' }}" autocomplete="name" maxlength="80"
+                       class="{{ $linha }} @error('nomeInicio') !border-coral @enderror">
+                @error('nomeInicio') <p class="-mt-2 text-[13px] text-coral">{{ $message }}</p> @enderror
+                <input id="emailInicio" type="email" wire:model="emailInicio" placeholder="O seu email" autocomplete="email" inputmode="email"
+                       class="{{ $linha }} @error('emailInicio') !border-coral @enderror">
+                @error('emailInicio') <p class="-mt-2 text-[13px] text-coral">{{ $message }}</p> @enderror
+                {{-- The one box: optional, unticked opt-in to new-listing alerts and news (RGPD / Lei 41/2004). --}}
+                <label class="flex gap-2.5 items-start text-[11px] leading-snug text-[#AEB5C1]">
+                    <input type="checkbox" wire:model="marketing" class="mt-px w-3.5 h-3.5 shrink-0 accent-cyan">
+                    <span>{{ \App\Livewire\Landing::MARKETING }} <span class="text-[#8B95A7]">(Opcional)</span></span>
+                </label>
+                <div aria-hidden="true" class="absolute -left-[9999px] w-px h-px overflow-hidden"><label>Site <input type="text" wire:model="site" tabindex="-1" autocomplete="off"></label></div>
+                <button type="submit" wire:loading.attr="disabled" wire:target="comecar" class="{{ $botao }} self-start">
+                    <span wire:loading.remove wire:target="comecar">{{ $porNome ? 'Ver os meus imóveis →' : 'Continuar →' }}</span><span wire:loading wire:target="comecar">Um momento…</span>
+                </button>
+                <p class="text-[11px] text-[#8B95A7]">Grátis · sem cartão. Usamos o email para lhe enviar o vídeo. Veja a <a href="{{ route('privacidade') }}" target="_blank" class="underline">privacidade</a>.</p>
+            </form>
+
         @elseif ($modo === 'fotos')
             <button type="button" wire:click="mudarModo('')" class="{{ $voltar }}">← Voltar</button>
             <h1 class="mt-3 {{ $pergunta }}">Fotos ou vídeos do imóvel</h1>
@@ -320,7 +344,7 @@
 
         @elseif ($modo === 'nome' && $porNome)
             <button type="button" wire:click="mudarModo('')" class="{{ $voltar }}">← Voltar</button>
-            <h1 class="mt-3 {{ $pergunta }}">O seu nome?</h1>
+            <h1 class="mt-3 {{ $pergunta }}">{{ $consultorEscolhido !== '' && $imoveis !== [] ? 'Qual é o imóvel?' : ($consultores !== [] ? 'É você?' : 'O seu nome?') }}</h1>
             <form wire:submit="procurarConsultor" class="mt-7 flex items-end gap-3" novalidate>
                 <input id="nomeConsultor" type="text" wire:model="nomeConsultor" placeholder="Como aparece na {{ $nomeAg }}" autocomplete="name" maxlength="80" class="{{ $linha }} flex-1">
                 <button type="submit" wire:loading.attr="disabled" wire:target="procurarConsultor" class="{{ $botao }} !min-h-[48px] !px-5">
@@ -398,7 +422,9 @@
                     <button type="button" wire:click="mudarModo('nome')" class="{{ $opcao }}"><span class="{{ $letra }}">B</span>Procurar pelo meu nome</button>
                 @endif
                 <button type="button" wire:click="mudarModo('fotos')" class="{{ $opcao }}"><span class="{{ $letra }}">{{ $porNome ? 'C' : 'B' }}</span>Carregar fotos</button>
-                <button type="button" wire:click="mudarModo('depois')" class="{{ $opcao }} !bg-transparent !text-ivory border-[1.5px] !border-dashed !border-ivory/30"><span class="{{ $letra }} !border-ivory/30 !text-[#8B95A7]">{{ $porNome ? 'D' : 'C' }}</span>Lembrar-me mais tarde</button>
+                @if (empty(session('inicio.email')))
+                    <button type="button" wire:click="mudarModo('depois')" class="{{ $opcao }} !bg-transparent !text-ivory border-[1.5px] !border-dashed !border-ivory/30"><span class="{{ $letra }} !border-ivory/30 !text-[#8B95A7]">{{ $porNome ? 'D' : 'C' }}</span>Lembrar-me mais tarde</button>
+                @endif
             </div>
             <p class="mt-6 text-[13px] text-[#8B95A7]">Grátis · sem cartão</p>
         @endif

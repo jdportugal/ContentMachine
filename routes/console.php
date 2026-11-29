@@ -23,5 +23,7 @@ Schedule::command('alertas:imoveis')->hourlyAt(7)->withoutOverlapping();
  * that inviting a colleague gets their video without the watermark. In the morning and late afternoon,
  * not at night.
  */
+// Left their email on the free-video page but asked for no video: one reminder, an hour later.
+Schedule::command('leads:lembrar-inicio --enviar')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('leads:lembrar-convite --enviar')->dailyAt('10:17')->withoutOverlapping();
 Schedule::command('leads:lembrar-convite --enviar')->dailyAt('17:47')->withoutOverlapping();

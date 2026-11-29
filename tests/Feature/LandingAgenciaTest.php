@@ -22,14 +22,17 @@ class LandingAgenciaTest extends TestCase
             ->assertDontSee('Criar vídeo grátis')
             ->call('escolher', 'kw')
             ->assertSet('agencia', 'kw')->assertDispatched('agencia-escolhida', agencia: 'kw')
-            // One question at a time: which listing, four short answers (the name search is RE/MAX only).
-            ->assertSee('Qual é o imóvel?')->assertSee('Tenho o link')->assertSee('Carregar fotos')->assertSee('Lembrar-me mais tarde')
+            // First where to send the video (name and email), then which listing.
+            ->assertSee('Onde lhe enviamos o vídeo?')->assertDontSee('Qual é o imóvel?')
+            ->set(['nomeInicio' => 'Ana Costa', 'emailInicio' => 'ana@example.com'])->call('comecar')->assertHasNoErrors()
+            // One question at a time: which listing, short answers (the name search is for RE/MAX, iad and Century 21).
+            ->assertSee('Qual é o imóvel?')->assertSee('Tenho o link')->assertSee('Carregar fotos')->assertDontSee('Lembrar-me mais tarde')
             ->assertDontSee('Procurar pelo meu nome')->assertDontSee('Criar vídeo grátis')->assertDontSee('Perguntas frequentes')
             ->call('mudarModo', 'link')->assertSee('Cole o link')->assertSee('kwportugal.pt')->assertSee('Criar vídeo grátis')
             ->call('mudarModo', '')->assertSee('Qual é o imóvel?')
             ->call('trocar')->assertSet('agencia', '')->assertSee('Em que agência trabalha?');
 
-        $this->assertSame(['escolha', 'kw'], array_values((array) DB::table('landing_eventos')->select('tipo', 'agencia')->sole()));
+        $this->assertSame(['escolha', 'kw'], array_values((array) DB::table('landing_eventos')->where('tipo', 'escolha')->select('tipo', 'agencia')->sole()));
         // An unknown key changes nothing.
         Livewire::test(Landing::class)->call('escolher', 'idealista')->assertSet('agencia', '');
     }
@@ -38,10 +41,10 @@ class LandingAgenciaTest extends TestCase
     {
         Livewire::test(Landing::class)->call('escolher', 'iad');
         $this->assertSame('iad', session('agencia'));
-        $this->get('/video-gratis')->assertOk()->assertSee('Qual é o imóvel?')->assertSee('iad Portugal');
+        $this->get('/video-gratis')->assertOk()->assertSee('Onde lhe enviamos o vídeo?')->assertSee('iad');
 
         session()->forget('agencia');
-        $this->get('/video-gratis?agencia=exp')->assertOk()->assertSee('Qual é o imóvel?')->assertSee('eXp Portugal');
+        $this->get('/video-gratis?agencia=exp')->assertOk()->assertSee('Onde lhe enviamos o vídeo?')->assertSee('eXp Portugal');
         $this->get('/video-gratis?agencia=nope')->assertOk()->assertSee('Em que agência trabalha?');
     }
 
@@ -70,7 +73,7 @@ class LandingAgenciaTest extends TestCase
         Queue::fake();
         Livewire::test(Landing::class)->assertSee('Mais agências')->assertSee('Bússola Haus')->assertSee('My Best Houses')->assertSee('Homewize')->assertSee('Lisrenda')
             ->assertDontSee('abcdefgh')
-            ->call('escolher', 'bussolahaus')->assertSee('Bússola Haus')->assertSee('Qual é o imóvel?')
+            ->call('escolher', 'bussolahaus')->assertSee('Bússola Haus')->assertSee('Onde lhe enviamos o vídeo?')
             ->set('anuncio', 'https://bussolatchaus.com/property/apartamento-t2-a-venda-na-rua-dos-quarteis-58/')->call('pedir')->assertHasNoErrors();
         $this->assertSame('bussolahaus', DB::table('leads')->sole()->agencia);
         session()->forget('lead_id');
@@ -105,7 +108,7 @@ class LandingAgenciaTest extends TestCase
     public function test_someone_without_the_link_at_hand_gets_the_page_by_email_once(): void
     {
         Livewire::test(Landing::class)->call('escolher', 'remax')
-            ->assertSee('Lembrar-me mais tarde')->call('mudarModo', 'depois')->assertSee('O seu email?')
+            ->call('mudarModo', 'depois')->assertSee('O seu email?')
             ->set('contacto', 'ana@example.com')->call('lembrar')->assertHasNoErrors()
             ->assertSet('enviado', 'lembrete')->assertSee('Enviámos-lhe o link.');
 
