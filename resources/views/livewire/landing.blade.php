@@ -54,7 +54,8 @@
     ];
 @endphp
 
-<div>
+{{-- The whole free-video page is white (.branco in app.css): the form, the listings, the video. --}}
+<div class="branco min-h-dvh">
     @php
         // The page asks the agency first; after that (or with a request under way, or a link already
         // filled in from an alert email) it is the short page: that agency's name, its video, the form.

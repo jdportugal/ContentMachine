@@ -297,3 +297,27 @@
 .claro [class*="hover:bg-ivory/"]:not([class*="bg-navy"], [class*="bg-navy"] *):hover { background-color: rgb(14 22 38 / 0.04); }
 /* see-through navy fills (made for a navy page) go muddy grey on the light one: solid card navy */
 .claro :is([class*="bg-navy-2/"], [class*="bg-navy-3/"]) { background-color: #141F33; }
+
+/* ---------- The free-video page in white (.branco on its wrapper) ----------
+   The page was drawn on navy with literal light colours; on white they turn into navy text, greys,
+   deep cyan lines and light cards. The coral button and the video's own dark frame stay as they are. */
+.branco { background-color: #FFFFFF; color: #0E1626; }
+.branco :is([class*="text-ivory"], .text-\[\#F4F1EA\]) { color: #0E1626 !important; }
+.branco :is([class*="hover:text-ivory"]):hover { color: #0E1626 !important; }
+.branco .text-\[\#C9CED6\] { color: #3A4456 !important; }
+.branco :is(.text-\[\#AEB5C1\], .text-\[\#8B95A7\], .text-\[\#7C8696\]) { color: #6B7385 !important; }
+.branco .text-cyan { color: #076E8A !important; }
+.branco .text-coral { color: #C2412F; }
+.branco .bg-cyan { background-color: #076E8A !important; }
+.branco :is(.border-cyan, .\!border-cyan) { border-color: #076E8A !important; }
+.branco :is(.focus\:border-cyan, .focus-visible\:border-cyan):focus { border-color: #076E8A !important; }
+.branco .hover\:border-cyan:hover { border-color: #076E8A !important; }
+.branco .accent-cyan { accent-color: #076E8A; }
+.branco [class*="border-ivory/"] { border-color: #E4E1DA !important; }
+.branco [class*="bg-ivory/"] { background-color: rgb(14 22 38 / 0.06) !important; }
+.branco .bg-ivory:not(:hover, :focus-visible) { border-color: #E4E1DA; }
+.branco :is(.bg-navy, .bg-navy-2) { background-color: #F6F4EF !important; }
+.branco .bg-black\/50 { background-color: rgb(14 22 38 / 0.35); }
+.branco input::placeholder { color: #9AA3B2 !important; }
+.branco input[type="text"], .branco input[type="email"], .branco input[type="url"], .branco input[type="tel"] { color: #0E1626; }
+.branco .text-navy { color: #0E1626 !important; }
