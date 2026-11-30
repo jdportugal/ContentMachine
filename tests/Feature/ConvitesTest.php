@@ -168,7 +168,9 @@ class ConvitesTest extends TestCase
         $this->assertSame(0, (int) $credito->total);
         $this->assertSame(1, DB::table('landing_eventos')->where('tipo', 'convite-credito')->count());
         $this->assertNull(DB::table('leads')->find($b->id)->oferta_em);
-        $aviso = collect($this->mensagens())->map->getOriginalMessage()->first(fn ($m) => $m->getTo()[0]->getAddress() === 'ana@exemplo.pt');
-        $this->assertSame('O seu colega fez o vídeo: tem +1 vídeo grátis', $aviso->getSubject());
+        $avisos = collect($this->mensagens())->map->getOriginalMessage()
+            ->filter(fn ($m) => $m->getTo()[0]->getAddress() === 'ana@exemplo.pt' && $m->getSubject() === 'O seu colega fez o vídeo: tem +1 vídeo grátis');
+        $this->assertCount(1, $avisos);
+        $this->assertStringContainsString('tem agora 1 crédito de vídeo', $avisos->first()->getHtmlBody());
     }
 }
