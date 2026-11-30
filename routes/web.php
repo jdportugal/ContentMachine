@@ -194,7 +194,12 @@ Route::get('/obrigado', function (LinkDeAcesso $contas) {
         return redirect($p ? ($p->estado === Imoplanta::A_PAGAR ? route('plantas') : route('imoplanta.imovel', $p->id)) : route('imoplanta'))->with('pago', true);
     }
 
-    return view('obrigado', ['compra' => $compra, 'lead' => $lead, 'video' => $lead ? app(LeadVideo::class)->ficheiro($lead) : null, 'medir' => $medir]);
+    // "Convide um colega" (+1 video per colleague): offered once they have bought.
+    $quem = $lead ?? ($compra?->user_id ? DB::table('leads')->where('user_id', $compra->user_id)->orderByDesc('id')->first() : null);
+    $convite = $quem ? \App\Livewire\Landing::convite($quem) : null;
+
+    return view('obrigado', ['compra' => $compra, 'lead' => $lead, 'video' => $lead ? app(LeadVideo::class)->ficheiro($lead) : null, 'medir' => $medir,
+        'convite' => ($convite['modo'] ?? null) === 'credito' && $convite['ativo'] ? $convite : null]);
 })->name('obrigado');
 
 // Passwordless sign-in: the signed link from the email (or the thank-you page's own sign-in).

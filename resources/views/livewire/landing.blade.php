@@ -163,6 +163,9 @@
                     @if (! empty($pedido['pago']))
                         <p class="text-sm text-[#C9CED6]">{{ ! empty($pedido['oferta']) ? 'Versão sem marca d’água, oferecida pelo convite ao seu colega. Obrigado!' : 'Versão sem marca d’água: já é sua.' }}</p>
                         <x-descarregar :href="$pedido['descarregar']" class="{{ $botao }} rounded-full">↓ Descarregar MP4</x-descarregar>
+                        @if (($pedido['convite']['modo'] ?? null) === 'credito')
+                            <button type="button" x-data x-on:click="document.getElementById('convite').setAttribute('open', ''); document.getElementById('convite').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="self-center md:self-start text-[13px] text-cyan underline underline-offset-2 cursor-pointer">Convide um colega e ganhe +1 vídeo grátis</button>
+                        @endif
                     @elseif ($blackFriday)
                         @include('livewire.partials.black-friday', ['parte' => 'resultado'])
                     @else
@@ -225,7 +228,7 @@
                 </div>
             @endif
             @if ($c = $pedido['convite'] ?? null)
-                <details id="convite" class="mt-10 max-w-[600px] mx-auto">
+                <details id="convite" class="mt-10 max-w-[600px] mx-auto" @if ($c['modo'] === 'credito') open @endif>
                     <summary class="sr-only">Convidar um colega</summary>
                     @include('livewire.partials.landing-convite', ['c' => $c])
                 </details>

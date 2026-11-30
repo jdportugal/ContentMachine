@@ -15,6 +15,7 @@ class LembreteConviteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-11-30 10:00:00');   // free videos from before Convites::CORTE: the only ones still reminded
         config()->set('contentmachine.stripe.links', ['avulso' => '', 'pack10' => '', 'pack20' => '', 'primeiro' => 'https://buy.stripe.com/primeiro', 'limpo' => 'https://buy.stripe.com/limpo']);
     }
 
@@ -82,6 +83,14 @@ class LembreteConviteTest extends TestCase
 
         Artisan::call('leads:lembrar-convite', ['--enviar' => true]);
 
+        $this->assertCount(0, $this->mensagens());
+    }
+
+    public function test_free_videos_after_the_change_are_not_reminded_to_invite(): void
+    {
+        $this->travelTo('2026-12-05 10:00:00');
+        $this->lead();
+        Artisan::call('leads:lembrar-convite', ['--enviar' => true]);
         $this->assertCount(0, $this->mensagens());
     }
 }

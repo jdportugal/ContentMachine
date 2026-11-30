@@ -46,8 +46,9 @@ class VideoProntoTest extends TestCase
         return collect(app('mailer')->getSymfonyTransport()->messages()->all())->map->getOriginalMessage()->all();
     }
 
-    public function test_the_ready_email_goes_once_with_the_video_the_offer_and_the_invite(): void
+    public function test_the_ready_email_goes_once_with_the_video_and_the_offer_but_not_the_invite(): void
     {
+        $this->travelTo('2026-12-01 10:00:00');   // the invite is offered after a purchase now (Convites::CORTE)
         $lead = $this->pedirEFazer('Ana@Exemplo.pt');
         $this->assertSame('ana@exemplo.pt', $lead->email_video);
         $this->assertSame('ana@exemplo.pt', $lead->convite_email);
@@ -66,7 +67,8 @@ class VideoProntoTest extends TestCase
         $this->assertStringContainsString('https://buy.stripe.com/pack5?client_reference_id=lead-'.$lead->id, $html);
         $this->assertStringContainsString('10 € por vídeo, −50%', $html);
         $this->assertStringNotContainsString('10 €</strong>', $html);
-        $this->assertStringContainsString('convite=', $html);
+        $this->assertStringNotContainsString('convite=', $html);
+        $this->assertStringNotContainsString('Ou grátis', $html);
         $this->assertNotNull(DB::table('leads')->find($lead->id)->aviso_pronto_em);
     }
 

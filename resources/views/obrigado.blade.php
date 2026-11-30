@@ -38,6 +38,10 @@
                 @auth <a href="{{ route('conta') }}" class="mt-6 inline-flex items-center min-h-[52px] px-6 rounded-full bg-coral text-navy font-semibold hover:brightness-105">Fazer o primeiro vídeo →</a> @endauth
             @endif
 
+            @if (! empty($convite))
+                @include('partials.convite-partilhar', ['c' => $convite])
+            @endif
+
             @guest
                 <p class="mt-8 text-sm text-[#AEB5C1]">Enviámos para {{ $compra->email }} um link para entrar na sua conta, sem palavra-passe. Pode pedir outro em <a href="{{ route('login') }}" class="text-cyan underline">imocena.com/login</a>.</p>
             @endguest

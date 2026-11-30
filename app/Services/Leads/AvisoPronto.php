@@ -51,7 +51,8 @@ class AvisoPronto
             'oferta' => $limpo ? null : self::stripe('limpo', $lead),
             'pack5' => $limpo ? null : self::stripe('pack5', $lead),
             'pack' => $limpo ? null : self::stripe('pack10', $lead),
-            'convite' => $limpo ? null : $this->convites->link($lead, 'email-pronto'),
+            // The invite is offered after a purchase now (Convites::modo): only free videos from before keep it here.
+            'convite' => Convites::modo($lead) === 'limpo' ? $this->convites->link($lead, 'email-pronto') : null,
         ])->render();
         Mail::html($html, fn ($m) => $m->to($destino)->subject('O vídeo do seu imóvel está pronto'));
 

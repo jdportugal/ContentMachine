@@ -15,7 +15,11 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** "Convide um colega": a colleague's free video takes the watermark off the agent's. */
+/**
+ * "Convide um colega": before Convites::CORTE a colleague's free video took the watermark off the agent's
+ * (the promise those links carry); since, the invite is offered to buyers and each colleague's video adds
+ * 1 video credit to their account.
+ */
 class ConvitesTest extends TestCase
 {
     use RefreshDatabase;
@@ -50,7 +54,7 @@ class ConvitesTest extends TestCase
     public function test_an_invite_brings_a_colleague_and_unlocks_the_agents_clean_video(): void
     {
         $a = $this->leadPronto(self::ANUNCIO_A);
-        DB::table('leads')->where('id', $a->id)->update(['nome' => 'Ana Silva']);
+        DB::table('leads')->where('id', $a->id)->update(['nome' => 'Ana Silva', 'created_at' => '2026-11-29 12:00:00']);   // the old promise
 
         // The ready card offers the invite; the agent leaves name and email, and gets a link.
         session(['lead_id' => $a->id]);
@@ -102,7 +106,7 @@ class ConvitesTest extends TestCase
     public function test_the_agent_cannot_invite_themselves(): void
     {
         $a = $this->leadPronto(self::ANUNCIO_A);
-        DB::table('leads')->where('id', $a->id)->update(['nome' => 'Ana Silva', 'convite' => 'abcdef12', 'convite_email' => 'ana@exemplo.pt']);
+        DB::table('leads')->where('id', $a->id)->update(['nome' => 'Ana Silva', 'convite' => 'abcdef12', 'convite_email' => 'ana@exemplo.pt', 'created_at' => '2026-11-29 12:00:00']);
 
         // Her own second listing through her own link: same name on both listings → nothing unlocked.
         $b = $this->leadPronto(self::ANUNCIO_B, ['convite' => 'abcdef12']);
@@ -118,18 +122,53 @@ class ConvitesTest extends TestCase
         Livewire::test(Landing::class)->set('emailColega', 'ana@exemplo.pt')->call('convidar')->assertHasErrors('emailColega');
     }
 
-    public function test_a_paid_video_has_no_invite_and_bad_codes_are_ignored(): void
+    public function test_a_free_video_after_the_change_offers_no_invite_and_bad_codes_are_ignored(): void
     {
+        $this->travelTo('2026-12-01 10:00:00');
         $a = $this->leadPronto(self::ANUNCIO_A);
-        DB::table('leads')->where('id', $a->id)->update(['pago_em' => now()]);
-        app(LeadVideo::class)->limpar(DB::table('leads')->find($a->id));
         session(['lead_id' => $a->id]);
-        Livewire::test(Landing::class)->assertDontSee('CONVIDE UM COLEGA')->call('ativarConvite');
+        Livewire::test(Landing::class)->assertSee('Gostou? Faça isto em todos os seus imóveis.')
+            ->assertDontSee('CONVIDE UM COLEGA')->assertDontSee('convidar um colega')->call('ativarConvite');
         $this->assertNull(DB::table('leads')->find($a->id)->convite);
 
         Session::flush();
         $this->get('/video-gratis?convite=nao-existe')->assertOk();
         $this->assertNull(session('convite'));
         $this->assertSame(0, DB::table('landing_eventos')->where('tipo', 'convite-visita')->count());
+    }
+
+    public function test_a_buyer_invites_and_each_colleagues_video_adds_a_video_credit(): void
+    {
+        $this->travelTo('2026-12-01 10:00:00');
+        $a = $this->leadPronto(self::ANUNCIO_A);
+        $ana = \App\Models\User::create(['name' => 'Ana Silva', 'email' => 'ana@exemplo.pt', 'password' => bcrypt('x')]);
+        DB::table('leads')->where('id', $a->id)->update(['nome' => 'Ana Silva', 'email_video' => 'ana@exemplo.pt', 'pago_em' => now(), 'user_id' => $ana->id]);
+        app(LeadVideo::class)->limpar(DB::table('leads')->find($a->id));
+
+        // Her paid card offers the invite, link ready (her email is known).
+        session(['lead_id' => $a->id]);
+        Livewire::test(Landing::class)->assertSee('Versão sem marca d’água: já é sua.')->assertSee('CONVIDE UM COLEGA · +1 VÍDEO GRÁTIS')
+            ->assertSee('Enviar por WhatsApp')->assertSee('utm_source=convite', false);
+        $a = DB::table('leads')->find($a->id);
+        $this->assertNotNull($a->convite);
+
+        // Her account page offers it too.
+        $this->actingAs($ana)->get('/conta')->assertOk()->assertSee('CONVIDE UM COLEGA · +1 VÍDEO GRÁTIS')->assertSee('convite='.$a->convite, false);
+        auth()->logout();
+
+        // A colleague's free video by her link: 1 video credit in her account, and an email saying so.
+        Session::flush();
+        $b = $this->leadPronto(self::ANUNCIO_B, ['convite' => $a->convite]);
+        DB::table('leads')->where('id', $b->id)->update(['nome' => 'Bruno Costa']);
+        Artisan::call('leads:atualizar');
+        Artisan::call('leads:atualizar');   // once per colleague
+
+        $this->assertSame(1, $ana->fresh()->creditos());
+        $credito = DB::table('compras')->where('payment_link', 'convite')->sole();
+        $this->assertSame(0, (int) $credito->total);
+        $this->assertSame(1, DB::table('landing_eventos')->where('tipo', 'convite-credito')->count());
+        $this->assertNull(DB::table('leads')->find($b->id)->oferta_em);
+        $aviso = collect($this->mensagens())->map->getOriginalMessage()->first(fn ($m) => $m->getTo()[0]->getAddress() === 'ana@exemplo.pt');
+        $this->assertSame('O seu colega fez o vídeo: tem +1 vídeo grátis', $aviso->getSubject());
     }
 }

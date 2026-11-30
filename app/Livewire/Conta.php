@@ -91,6 +91,16 @@ class Conta extends Component
             'creditos' => $user->creditos(),
             'videos' => $lista,
             'aDecorrer' => $lista->contains(fn ($v) => $v->estado === 'a-fazer'),
+            'convite' => $this->convite($user),
         ]);
+    }
+
+    /** "Convide um colega" (+1 video per colleague's free video): for a buyer, by their latest video's invite code. */
+    private function convite($user): ?array
+    {
+        $lead = DB::table('leads')->where('user_id', $user->id)->orderByRaw('pago_em is null')->orderByDesc('id')->first();
+        $c = $lead ? \App\Livewire\Landing::convite($lead) : null;
+
+        return ($c['modo'] ?? null) === 'credito' && $c['ativo'] ? $c : null;
     }
 }

@@ -361,7 +361,7 @@ class Landing extends Component
     public function ativarConvite(): void
     {
         $lead = $this->leadId ? DB::table('leads')->find($this->leadId) : null;
-        if (! $lead || ! Convites::porDesbloquear($lead) || $this->site !== '') {
+        if (! $lead || Convites::modo($lead) === null || $this->site !== '') {
             return;
         }
         $this->meuNome = trim(preg_replace('/\s+/', ' ', $this->meuNome));
@@ -920,13 +920,8 @@ class Landing extends Component
                 'semContacto' => $manual !== [] && trim((string) ($manual['agent']['phone'] ?? '')) === '',
                 'video' => URL::signedRoute('lead.video', ['lead' => $lead->id]),
                 'descarregar' => URL::signedRoute('lead.video', ['lead' => $lead->id, 'download' => 1]),
-                // "Convide um colega": only while there is a watermark to take off.
-                'convite' => Convites::porDesbloquear($lead) ? [
-                    'ativo' => ! empty($lead->convite) && ! empty($lead->convite_email),
-                    'email' => $lead->convite_email,
-                    'link' => ! empty($lead->convite) ? app(Convites::class)->link($lead, 'link') : null,
-                    'whatsapp' => ! empty($lead->convite) ? 'https://wa.me/?text='.rawurlencode('Fiz o vídeo de um imóvel meu na Imocena em minutos, com narração e o meu contacto no fim. O primeiro é grátis, experimenta: '.app(Convites::class)->link($lead, 'whatsapp')) : null,
-                ] : null];
+                // "Convide um colega": after a purchase (+1 video), or the old promise for free videos before Convites::CORTE.
+                'convite' => self::convite($lead)];
         }
         if ($lead->falhou_em) {
             return ['estado' => 'falhou'];
@@ -938,6 +933,33 @@ class Landing extends Component
         [$etapa, $pct] = Imoveis::ESTADOS[$clip->status] ?? ['A preparar', 10];
 
         return ['estado' => 'a-fazer', 'etapa' => $etapa, 'pct' => $pct, 'email' => AvisoPronto::destino($lead)];
+    }
+
+    /** The invite box's data, or null when this agent is not offered the invite (Convites::modo). */
+    public static function convite(object $lead): ?array
+    {
+        $modo = Convites::modo($lead);
+        if ($modo === null) {
+            return null;
+        }
+        $convites = app(Convites::class);
+        // A buyer's email is known: the link is ready, no form first.
+        if ($modo === 'credito' && empty($lead->convite_email) && ($email = $lead->email_video ?: $lead->email)) {
+            DB::table('leads')->where('id', $lead->id)->update(['convite_email' => $email, 'updated_at' => now()]);
+            $lead->convite_email = $email;
+        }
+        if ($modo === 'credito' && ! empty($lead->convite_email) && empty($lead->convite)) {
+            $lead->convite = $convites->codigo($lead);
+        }
+        $ativo = ! empty($lead->convite) && ! empty($lead->convite_email);
+
+        return [
+            'modo' => $modo,
+            'ativo' => $ativo,
+            'email' => $lead->convite_email,
+            'link' => $ativo ? $convites->link($lead, 'link') : null,
+            'whatsapp' => $ativo ? 'https://wa.me/?text='.rawurlencode('Fiz o vídeo de um imóvel meu na Imocena em minutos, com narração e o meu contacto no fim. O primeiro é grátis, experimenta: '.$convites->link($lead, 'whatsapp')) : null,
+        ];
     }
 
     public function render(LeadVideo $videos)

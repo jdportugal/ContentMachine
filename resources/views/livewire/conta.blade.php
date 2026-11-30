@@ -29,6 +29,10 @@
         </section>
     @endif
 
+    @if ($convite)
+        @include('partials.convite-partilhar', ['c' => $convite, 'claro' => true])
+    @endif
+
     {{-- Buy more: always visible --}}
     <section id="comprar" class="mt-6 rounded-[18px] bg-white border border-[#E4E1DA] p-5 sm:p-6">
         <p class="font-display text-[22px] text-ivory">{{ $creditos > 0 ? 'Precisa de mais créditos de vídeo?' : 'Comprar créditos de vídeo' }}</p>

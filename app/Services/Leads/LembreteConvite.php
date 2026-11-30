@@ -26,6 +26,7 @@ class LembreteConvite
     {
         $candidatos = DB::table('leads')
             ->whereNotNull('pronto_em')->where('pronto_em', '<=', now()->subHours(self::DEPOIS_HORAS))
+            ->where('created_at', '<', Convites::CORTE)   // the old offer (their video clean) is not made any more
             ->whereNull('falhou_em')->whereNull('pago_em')->whereNull('oferta_em')->whereNull('lembrete_convite_em')
             ->whereNotNull('marketing_em')->whereNull('marketing_cancelado_em')
             ->whereNotNull('email')->where('email', '!=', '')
