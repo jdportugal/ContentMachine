@@ -49,7 +49,6 @@ class AvisoPronto
             'descarregar' => URL::signedRoute('lead.video', ['lead' => $lead->id, 'download' => 1]),
             'limpo' => $limpo,
             'oferta' => $limpo ? null : self::stripe('limpo', $lead),
-            'pack5' => $limpo ? null : self::stripe('pack5', $lead),
             'pack' => $limpo ? null : self::stripe('pack10', $lead),
             // The invite is offered after a purchase now (Convites::modo): only free videos from before keep it here.
             'convite' => Convites::modo($lead) === 'limpo' ? $this->convites->link($lead, 'email-pronto') : null,

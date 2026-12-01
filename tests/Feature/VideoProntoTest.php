@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** The video-ready email and card: the packs first (with this video clean), the single clean video (20 €) last. */
+/** The video-ready email and card: this video clean for 10 €, or the Pack 10 (this video clean + 9). */
 class VideoProntoTest extends TestCase
 {
     use RefreshDatabase;
@@ -64,8 +64,8 @@ class VideoProntoTest extends TestCase
         $this->assertStringContainsString('/v/'.$lead->id, $html);
         $this->assertStringContainsString('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, $html);
         $this->assertStringContainsString('https://buy.stripe.com/pack10?client_reference_id=lead-'.$lead->id, $html);
-        $this->assertStringContainsString('https://buy.stripe.com/pack5?client_reference_id=lead-'.$lead->id, $html);
-        $this->assertStringContainsString('10 € por vídeo, −50%', $html);
+        $this->assertStringNotContainsString('pack5', $html);
+        $this->assertStringContainsString('Só este vídeo, sem marca d’água · 10 €', $html);
         $this->assertStringNotContainsString('10 €</strong>', $html);
         $this->assertStringNotContainsString('convite=', $html);
         $this->assertStringNotContainsString('Ou grátis', $html);
@@ -80,10 +80,10 @@ class VideoProntoTest extends TestCase
 
         session(['lead_id' => $lead->id]);
         Livewire::test(Landing::class)
-            ->assertSee('Gostou? Faça isto em todos os seus imóveis.')
-            ->assertSeeInOrder(['PACK 10 · MAIS ESCOLHIDO', '100 €', '10 € por vídeo', '−50%', 'PACK 5', '60 €', '12 € por vídeo', '−40%', 'Só este vídeo, sem marca d’água · 20 €'])
+            ->assertSee('Gostou? Tire a marca d’água.')
+            ->assertSeeInOrder(['SÓ ESTE VÍDEO', '10 €', 'Quero só este · 10 €', 'PACK 10 · MAIS ESCOLHIDO', '100 €', 'Quero o pack de 10'])
+            ->assertDontSee('PACK 5')->assertDontSee('−50%')
             ->assertSee('https://buy.stripe.com/pack10?client_reference_id=lead-'.$lead->id, false)
-            ->assertSee('https://buy.stripe.com/pack5?client_reference_id=lead-'.$lead->id, false)
             ->assertSee('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, false)
             ->assertDontSee('Tirar a marca d’água · 10 €');
     }

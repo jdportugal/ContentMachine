@@ -82,7 +82,7 @@ class LandingPassosTest extends TestCase
         $antigo->update(['status' => ClipRecord::STATUS_DONE, 'output_path' => $f = tempnam(sys_get_temp_dir(), 'v')]);
 
         // No contact at the end yet: the one button adds it and takes the watermark off.
-        $c = Livewire::test(Landing::class)->assertSee('Só este vídeo, com o meu contacto e sem marca d’água · 20 €')->assertDontSee('Só este vídeo, sem marca d’água · 20 €')
+        $c = Livewire::test(Landing::class)->assertSee('com o seu contacto no fim')->assertSee('Quero só este · 10 €')
             ->call('$set', 'pedirContacto', true)->assertSee('O seu contacto')
             ->call('guardarContacto')->assertHasErrors(['nomeContacto', 'telefoneContacto'])
             ->set(['nomeContacto' => 'Ana  Silva', 'telefoneContacto' => '912 345 678'])->call('guardarContacto')->assertHasNoErrors()
@@ -112,7 +112,7 @@ class LandingPassosTest extends TestCase
         $lead = DB::table('leads')->sole();
         app(ClipStore::class)->find($lead->clip_id)->update(['status' => ClipRecord::STATUS_DONE, 'output_path' => tempnam(sys_get_temp_dir(), 'v')]);
 
-        Livewire::test(Landing::class)->assertSee('Só este vídeo, sem marca d’água · 20 €')->assertDontSee('com o meu contacto')
+        Livewire::test(Landing::class)->assertSee('Quero só este · 10 €')->assertDontSee('com o seu contacto no fim')
             ->assertSee('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, false)
             ->call('guardarContacto')->assertNoRedirect();
     }

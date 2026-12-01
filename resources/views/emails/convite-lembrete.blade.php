@@ -10,7 +10,7 @@
 <tr><td style="padding-top:14px;font-size:14px;line-height:1.6;color:#3A4456">Ou copie e envie o seu link:<br><a href="{{ $link }}" style="color:#0E7C93;word-break:break-all">{{ $linkCurto }}</a></td></tr>
 @if ($oferta)
 <tr><td style="padding-top:24px;border-top:1px solid #E6E1D6"></td></tr>
-<tr><td style="font-size:14px;line-height:1.6;color:#3A4456">Prefere não esperar? <a href="{{ $oferta }}" style="color:#0E7C93">A versão limpa fica por 20 €</a> (IVA incluído) e chega-lhe na hora.</td></tr>
+<tr><td style="font-size:14px;line-height:1.6;color:#3A4456">Prefere não esperar? <a href="{{ $oferta }}" style="color:#0E7C93">A versão limpa fica por 10 €</a> (IVA incluído) e chega-lhe na hora.</td></tr>
 @endif
 <tr><td style="padding-top:24px;font-size:13px;line-height:1.6;color:#5A6474">Recebe este email porque aceitou receber novidades da Imocena ao pedir o seu vídeo. <a href="{{ $cancelar }}" style="color:#5A6474">Deixar de receber estes emails</a>.</td></tr>
 </table></td></tr></table></body></html>

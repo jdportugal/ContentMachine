@@ -54,7 +54,7 @@ class LembreteConviteTest extends TestCase
         $this->assertStringContainsString('https://wa.me/?text=', $html);
         $this->assertStringContainsString('utm_campaign=convite-colega', $html);
         $this->assertStringContainsString('buy.stripe.com/limpo', $html);
-        $this->assertStringContainsString('fica por 20 €', $html);
+        $this->assertStringContainsString('fica por 10 €', $html);
         $this->assertStringContainsString('/emails/cancelar/'.$id, $html);
         $this->assertStringContainsString('One-Click', $m->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString());
 

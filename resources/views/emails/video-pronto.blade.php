@@ -9,17 +9,13 @@
 <tr><td style="padding-top:12px;font-size:14px;line-height:1.6"><a href="{{ $video }}" style="color:#0E7C93">Ver o vídeo no browser</a></td></tr>
 @if (! $limpo)
 <tr><td style="padding-top:28px;border-top:1px solid #E6E1D6"></td></tr>
-<tr><td style="font-size:13px;letter-spacing:.2em;color:#0E7C93;font-weight:bold">FAÇA ISTO EM TODOS OS SEUS IMÓVEIS</td></tr>
-<tr><td style="padding-top:8px;font-size:16px;line-height:1.6">Este vídeo leva a marca d’água Imocena. Com um pack, sai sem marca d’água, na hora e no mesmo link, e ficam vídeos para os próximos imóveis (IVA incluído, válidos 12 meses).</td></tr>
-@if ($pack)
-<tr><td style="padding-top:16px"><a href="{{ $pack }}" style="display:inline-block;background:#F2665A;color:#0E1626;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Pack 10 · 100 € (10 € por vídeo, −50%) →</a></td></tr>
-<tr><td style="padding-top:6px;font-size:13px;line-height:1.6;color:#3A4456">Este vídeo sem marca d’água + 9 para os próximos imóveis.</td></tr>
-@endif
-@if (! empty($pack5))
-<tr><td style="padding-top:12px;font-size:14px;line-height:1.6"><a href="{{ $pack5 }}" style="color:#0E7C93;font-weight:bold">Pack 5 · 60 € (12 € por vídeo, −40%)</a>: este vídeo + 4.</td></tr>
-@endif
+<tr><td style="font-size:13px;letter-spacing:.2em;color:#0E7C93;font-weight:bold">TIRE A MARCA D’ÁGUA</td></tr>
+<tr><td style="padding-top:8px;font-size:16px;line-height:1.6">Este vídeo leva a marca d’água Imocena. Sem ela, fica pronto na hora, no mesmo link (IVA incluído).</td></tr>
 @if ($oferta)
-<tr><td style="padding-top:12px;font-size:14px;line-height:1.6">Ou <a href="{{ $oferta }}" style="color:#0E7C93">só este vídeo, sem marca d’água · 20 €</a>.</td></tr>
+<tr><td style="padding-top:16px"><a href="{{ $oferta }}" style="display:inline-block;background:#F2665A;color:#0E1626;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Só este vídeo, sem marca d’água · 10 € →</a></td></tr>
+@endif
+@if ($pack)
+<tr><td style="padding-top:14px;font-size:14px;line-height:1.6">Ou o <a href="{{ $pack }}" style="color:#0E7C93;font-weight:bold">Pack 10 · 100 €</a>: este vídeo sem marca d’água + 9 para os próximos imóveis (10 € por vídeo, válidos 12 meses).</td></tr>
 @endif
 @if ($convite)
 <tr><td style="padding-top:22px;font-size:14px;line-height:1.6;color:#3A4456">Ou grátis: envie <a href="{{ $convite }}" style="color:#0E7C93">este link</a> a um colega consultor. Quando ele fizer o vídeo grátis dele, enviamos-lhe a versão limpa do seu.</td></tr>

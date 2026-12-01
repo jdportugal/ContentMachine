@@ -127,7 +127,7 @@ class ConvitesTest extends TestCase
         $this->travelTo('2026-12-01 10:00:00');
         $a = $this->leadPronto(self::ANUNCIO_A);
         session(['lead_id' => $a->id]);
-        Livewire::test(Landing::class)->assertSee('Gostou? Faça isto em todos os seus imóveis.')
+        Livewire::test(Landing::class)->assertSee('Gostou? Tire a marca d’água.')
             ->assertDontSee('CONVIDE UM COLEGA')->assertDontSee('convidar um colega')->call('ativarConvite');
         $this->assertNull(DB::table('leads')->find($a->id)->convite);
 
