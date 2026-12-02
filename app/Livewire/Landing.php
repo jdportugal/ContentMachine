@@ -115,6 +115,9 @@ class Landing extends Component
     /** The colleague the invite email just went to ('' when none). */
     public string $conviteEnviado = '';
 
+    /** "Vídeo 100% gratuito": the confirm email was sent again from the ready screen. */
+    public bool $gratisReenviado = false;
+
     /**
      * Step 2, one question at a time: '' = "Qual é o imóvel?" (the four answers), then
      * 'link' (paste it), 'nome' (find it by their name, RE/MAX only), 'fotos' (upload) or 'depois' (email me).
@@ -322,6 +325,7 @@ class Landing extends Component
             // The listing's own portal says it best; the answer to the question otherwise (a demo listing).
             'agencia' => isset(self::AGENCIAS[$portal = (string) ListingScraper::portal($this->anuncio)]) ? $portal : ($this->agencia ?: null),
             'convidado_por' => $this->convidadoPor($agente['chave'] ?? null),
+            'gratis' => \App\Services\Leads\VideoGratis::daSessao(),   // came by /gratis-ig: confirming the email cleans it
             'email_video' => $this->emailVideo !== '' ? $this->emailVideo : null,
             'convite_email' => $this->emailVideo !== '' ? $this->emailVideo : null,
             'updated_at' => now(),
@@ -828,7 +832,7 @@ class Landing extends Component
         $this->leadId = DB::table('leads')->insertGetId([
             'anuncio' => $anuncio, 'projeto' => $context->current()->slug, 'clip_id' => $clip->id, 'ip' => (string) request()->ip(),
             'consentimento_em' => now(), 'origem' => \App\Services\Marketing\Origem::json(), 'agencia' => $this->agencia ?: null,
-            'convidado_por' => $this->convidadoPor(null), 'created_at' => now(), 'updated_at' => now(),
+            'convidado_por' => $this->convidadoPor(null), 'gratis' => \App\Services\Leads\VideoGratis::daSessao(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->reset('fotos', 'videos', 'sobreFotos');
         session(['lead_id' => $this->leadId]);
@@ -887,6 +891,20 @@ class Landing extends Component
             && (bool) preg_match('#^(https?://|www\.)|\.(pt|com|net|google)(/|$)#i', $t);
     }
 
+    /** "Reenviar o email" on the ready screen of a "vídeo 100% gratuito" (VideoGratis), a few times an hour. */
+    public function reenviarGratis(): void
+    {
+        $lead = $this->leadId ? DB::table('leads')->find($this->leadId) : null;
+        $chave = 'gratis-reenviar:'.($lead->id ?? request()->ip());
+        if (! $lead || RateLimiter::tooManyAttempts($chave, 3)) {
+            $this->gratisReenviado = true;
+
+            return;
+        }
+        RateLimiter::hit($chave, 3600);
+        $this->gratisReenviado = app(\App\Services\Leads\VideoGratis::class)->reenviar($lead);
+    }
+
     /** "Enviamos-lhe o vídeo": the email asked for while the video is being made. */
     public function guardarEmailVideo(): void
     {
@@ -917,6 +935,9 @@ class Landing extends Component
             $manual = (array) ($clip?->meta['listing_manual'] ?? []);
 
             return ['estado' => 'pronto', 'pago' => $limpo, 'oferta' => $limpo && empty($lead->pago_em),
+                // "Vídeo 100% gratuito": cleaned by confirming the email (the wording), or still to confirm (the box).
+                'gratisLimpo' => $limpo && ! empty($lead->gratis_confirmado_em),
+                'gratis' => ! $limpo && \App\Services\Leads\VideoGratis::pendente($lead) ? ['email' => AvisoPronto::destino($lead), 'reenviado' => $this->gratisReenviado] : null,
                 'semContacto' => $manual !== [] && trim((string) ($manual['agent']['phone'] ?? '')) === '',
                 'video' => URL::signedRoute('lead.video', ['lead' => $lead->id]),
                 'descarregar' => URL::signedRoute('lead.video', ['lead' => $lead->id, 'download' => 1]),
@@ -932,7 +953,8 @@ class Landing extends Component
         }
         [$etapa, $pct] = Imoveis::ESTADOS[$clip->status] ?? ['A preparar', 10];
 
-        return ['estado' => 'a-fazer', 'etapa' => $etapa, 'pct' => $pct, 'email' => AvisoPronto::destino($lead)];
+        return ['estado' => 'a-fazer', 'etapa' => $etapa, 'pct' => $pct, 'email' => AvisoPronto::destino($lead),
+            'gratis' => ! empty($lead->gratis) && empty($lead->gratis_confirmado_em) && empty($lead->pago_em) && empty($lead->oferta_em)];
     }
 
     /** The invite box's data, or null when this agent is not offered the invite (Convites::modo). */

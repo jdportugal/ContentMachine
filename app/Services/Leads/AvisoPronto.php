@@ -48,12 +48,15 @@ class AvisoPronto
             'video' => URL::signedRoute('lead.video', ['lead' => $lead->id]),
             'descarregar' => URL::signedRoute('lead.video', ['lead' => $lead->id, 'download' => 1]),
             'limpo' => $limpo,
+            // "Vídeo 100% gratuito" (VideoGratis): confirming the email cleans it, instead of the offer.
+            'gratis' => VideoGratis::pendente($lead) ? VideoGratis::link($lead) : null,
             'oferta' => $limpo ? null : self::stripe('limpo', $lead),
             'pack' => $limpo ? null : self::stripe('pack10', $lead),
             // The invite is offered after a purchase now (Convites::modo): only free videos from before keep it here.
             'convite' => Convites::modo($lead) === 'limpo' ? $this->convites->link($lead, 'email-pronto') : null,
         ])->render();
-        Mail::html($html, fn ($m) => $m->to($destino)->subject('O vídeo do seu imóvel está pronto'));
+        $assunto = VideoGratis::pendente($lead) ? 'O seu vídeo está pronto: confirme o email para o receber sem marca d’água' : 'O vídeo do seu imóvel está pronto';
+        Mail::html($html, fn ($m) => $m->to($destino)->subject($assunto));
 
         DB::table('leads')->where('id', $lead->id)->update(['aviso_pronto_em' => now(), 'updated_at' => now()]);
         Convites::evento('video-pronto-email', $lead);

@@ -212,6 +212,29 @@ Route::get('/entrar/{user}', function (int $user, LinkDeAcesso $contas) {
     return str_starts_with($para, '/') && ! str_starts_with($para, '//') ? redirect($para) : redirect()->route($conta->isAdmin() ? 'imoveis' : 'conta');
 })->middleware('signed')->name('entrar.link');
 
+// "Quer um vídeo 100% gratuito para o seu imóvel?" (organic Reels and Stories, VideoGratis): the link sent by DM to
+// whoever comments VÍDEO. The form as usual, remembering the offer and tagging the visit as organic Instagram/Facebook.
+foreach (['ig' => 'instagram', 'fb' => 'facebook'] as $curto => $rede) {
+    Route::get('/gratis-'.$curto, function () use ($rede) {
+        if (\App\Services\Leads\VideoGratis::ativa()) {
+            session([\App\Services\Leads\VideoGratis::SESSAO => true]);
+        }
+
+        return redirect()->to(route('video').'?'.http_build_query(['utm_source' => $rede, 'utm_medium' => 'organico',
+            'utm_campaign' => (string) config('contentmachine.promocoes.gratis.campanha'), 'utm_content' => 'comentario-dm']));
+    })->name('gratis.'.$curto);
+}
+
+// The one tap in the ready email: the email is theirs, so their account is made (signed in) and the video cleaned.
+Route::get('/gratis/{lead}/confirmar', function (int $lead, \App\Services\Leads\VideoGratis $gratis) {
+    $row = DB::table('leads')->find($lead);
+    abort_unless($row, 404);
+    $estado = $gratis->confirmar($row);
+    session(['lead_id' => $row->id]);   // the form shows their video (clean, or the usual offer)
+
+    return redirect()->route('video')->with('gratis_estado', $estado);
+})->middleware('signed')->name('gratis.confirmar');
+
 Route::get('/v/{lead}', function (int $lead, LeadVideo $videos) {
     $row = $videos->lead($lead);
     $ficheiro = $row ? $videos->ficheiro($row) : null;

@@ -616,6 +616,13 @@ return [
     | (12,5 rounded up), 20 → 25; a single video can't take 25% in whole videos, so it isn't in the promotion. Until Sunday.
     */
     'promocoes' => [
+        // "Vídeo 100% gratuito" (organic Reels and Stories): the link /gratis-ig (or /gratis-fb) until 'ate';
+        // the video comes with the watermark, and confirming the email (one tap, from the ready email) cleans it.
+        'gratis' => [
+            'campanha' => 'gratis-dez-2026',
+            'ate' => env('GRATIS_ATE', '2026-12-06 23:59:59'),   // Europe/Lisbon: links followed after this get the usual offer
+            'confirmar_dias' => 14,                              // how long the confirm link in the email works
+        ],
         'black_friday' => [
             'ate' => env('BLACK_FRIDAY_ATE', '2026-11-30 23:59:59'),   // Europe/Lisbon
             'packs' => [

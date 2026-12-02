@@ -160,12 +160,28 @@
                 <div class="w-full md:w-[380px] flex flex-col gap-3.5">
                     <span class="hidden md:block text-xs tracking-[.3em] text-cyan">O SEU VÍDEO ESTÁ PRONTO</span>
                     <span class="hidden md:block font-display text-[44px] leading-none text-ivory">Publique-o já.</span>
+                    @if (session('gratis_estado') === 'usado')
+                        <p class="text-[13px] text-[#C9CED6] p-3 rounded-[12px] border border-ivory/15">Email confirmado. O vídeo 100% gratuito é um por consultor, e o seu já foi oferecido noutro imóvel.</p>
+                    @endif
                     @if (! empty($pedido['pago']))
-                        <p class="text-sm text-[#C9CED6]">{{ ! empty($pedido['oferta']) ? 'Versão sem marca d’água, oferecida pelo convite ao seu colega. Obrigado!' : 'Versão sem marca d’água: já é sua.' }}</p>
+                        <p class="text-sm text-[#C9CED6]">{{ ! empty($pedido['gratisLimpo']) ? 'Email confirmado: o seu vídeo 100% gratuito, sem marca d’água.' : (! empty($pedido['oferta']) ? 'Versão sem marca d’água, oferecida pelo convite ao seu colega. Obrigado!' : 'Versão sem marca d’água: já é sua.') }}</p>
                         <x-descarregar :href="$pedido['descarregar']" class="{{ $botao }} rounded-full">↓ Descarregar MP4</x-descarregar>
                         @if (($pedido['convite']['modo'] ?? null) === 'credito')
                             <button type="button" x-data x-on:click="document.getElementById('convite').setAttribute('open', ''); document.getElementById('convite').scrollIntoView({ behavior: 'smooth', block: 'start' })" class="self-center md:self-start text-[13px] text-cyan underline underline-offset-2 cursor-pointer">Convide um colega e ganhe +1 vídeo grátis</button>
                         @endif
+                    @elseif ($g = $pedido['gratis'] ?? null)
+                        {{-- "Vídeo 100% gratuito" (VideoGratis): one tap in the email cleans it; no payment asked. --}}
+                        <span class="text-xs tracking-[.2em] text-coral font-semibold">O SEU VÍDEO 100% GRATUITO</span>
+                        <span class="font-display text-[30px] md:text-[34px] leading-[1.08] text-ivory">Confirme o seu email e fica sem marca d’água.</span>
+                        <p class="text-[15px] leading-relaxed text-[#C9CED6]">Enviámos um email para <strong class="text-ivory font-medium">{{ $g['email'] }}</strong>. Clique em <strong class="text-ivory font-medium">«Confirmar email»</strong> e o vídeo fica sem marca d’água, aqui e no mesmo link. Um clique, sem palavra-passe.</p>
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-[13px]">
+                            @if ($g['reenviado'])
+                                <span class="text-cyan">Email enviado outra vez. Veja também o spam.</span>
+                            @else
+                                <button type="button" wire:click="reenviarGratis" wire:loading.attr="disabled" class="text-cyan underline underline-offset-2 cursor-pointer">Não recebeu? Reenviar o email</button>
+                            @endif
+                            <x-descarregar :href="$pedido['descarregar']" class="text-[#AEB5C1] underline underline-offset-2">↓ Descarregar com marca d’água</x-descarregar>
+                        </div>
                     @elseif ($blackFriday)
                         @include('livewire.partials.black-friday', ['parte' => 'resultado'])
                     @else
@@ -240,6 +256,9 @@
                 <span class="{{ $pergunta }}">Estamos a fazer o seu vídeo.</span>
                 <div class="h-1.5 rounded-full bg-ivory/10 overflow-hidden"><div class="h-full bg-cyan transition-all duration-700" style="width: {{ $pedido['pct'] }}%"></div></div>
                 <p class="text-[15px] text-[#C9CED6]"><strong class="text-ivory font-medium">{{ $pedido['etapa'] }}…</strong> Fica pronto aqui, em poucos minutos{{ ! empty($pedido['email']) ? ', e enviamo-lo para '.$pedido['email'] : '' }}.</p>
+                @if (! empty($pedido['gratis']))
+                    <p class="text-[14px] leading-relaxed text-[#C9CED6] p-4 rounded-[14px] border border-coral/40 bg-coral/5"><strong class="text-coral font-semibold">100% gratuito:</strong> quando estiver pronto, enviamos-lhe um email. Confirme-o com um clique e o vídeo fica sem marca d’água.</p>
+                @endif
                 @if (empty($pedido['email']))
                     {{-- O email pede-se aqui, não no formulário: quando já viram que funciona. --}}
                     <form wire:submit="guardarEmailVideo" class="mt-3 p-5 rounded-[18px] bg-navy-2 border border-ivory/12 flex flex-col gap-3" novalidate>
