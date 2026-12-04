@@ -29,9 +29,32 @@ class Century21ListingScraper
     /** @return array Same shape as RemaxListingScraper::scrape(). */
     public function scrape(string $url): array
     {
-        $html = Http::timeout(30)->withHeaders(['User-Agent' => self::UA])->get($url)->throw()->body();
+        $html = rescue(fn () => Http::timeout(30)->retry(2, 1500)->withHeaders(['User-Agent' => self::UA])->get($url)->throw()->body(), '', report: false);
+        try {
+            return $this->parse($html, $url);
+        } catch (RuntimeException $e) {
+            // A second source, so a page Century 21 changes (or that fails to load) does not lose the video:
+            // their own listings API gives the same listing object by its reference (no description there,
+            // so the page's text is still used when the page has it).
+            $l = $this->daApi($url);
+            if ($l === null) {
+                throw $e;
+            }
 
-        return $this->parse($html, $url);
+            return $this->doObjeto($l, ExpListingScraper::flight($html), $url);
+        }
+    }
+
+    /** The listing from century21.pt/api/properties?reference=…, or null. */
+    public function daApi(string $url): ?array
+    {
+        if (! preg_match('/\b([A-Z]?\d{3,4}-\d{5})\b/i', $url, $m)) {
+            return null;
+        }
+        $l = rescue(fn () => Http::timeout(20)->retry(2, 1500)->withHeaders(['User-Agent' => self::UA, 'Accept' => 'application/json'])
+            ->get('https://century21.pt/api/properties', ['limit' => 1, 'reference' => strtoupper($m[1])])->throw()->json('data.0'), null, report: false);
+
+        return is_array($l) && strcasecmp((string) ($l['reference'] ?? ''), $m[1]) === 0 && ! empty($l['images']) ? $l : null;
     }
 
     public function parse(string $html, string $url): array
@@ -40,10 +63,17 @@ class Century21ListingScraper
         // The listing object ("property":{"id":…}); some pages first carry a metadata tag
         // ("property":"og:title") whose next brace is some other object, so match the object itself.
         $l = ExpListingScraper::jsonAfter($flight, '"property":{"id"') ?? ExpListingScraper::jsonAfter($flight, '"property":{');
-        $fotos = array_values(array_unique(array_filter(array_map('strval', is_array($l) ? (array) ($l['images'] ?? []) : []))));
-        if (! is_array($l) || $fotos === []) {
+        if (! is_array($l) || empty($l['images'])) {
             throw new RuntimeException('Could not read the listing (no data or no photos on that page) — is it a single Century 21 listing URL?');
         }
+
+        return $this->doObjeto($l, $flight, $url);
+    }
+
+    /** The listing object (from the page or the API) in the shape the importer reads. */
+    private function doObjeto(array $l, string $flight, string $url): array
+    {
+        $fotos = array_values(array_unique(array_filter(array_map('strval', (array) ($l['images'] ?? [])))));
         $pt = fn ($v) => is_array($v) ? ($v['pt'] ?? reset($v) ?: '') : (string) $v;
         $price = ! empty($l['price_hidden']) || ! is_numeric($l['price'] ?? null) || (int) $l['price'] <= 0 ? null : (int) $l['price'];
         $agent = (array) ($l['agent'] ?? []);
@@ -53,7 +83,7 @@ class Century21ListingScraper
             'url' => $url,
             // In capitals as on the site ("MORADIA T3 COM … | VALE DE MILHAÇOS"): the script writer titles the video itself.
             'title' => trim($pt($l['title'] ?? '')),
-            'description' => self::texto(ExpListingScraper::text($flight, $pt($l['description'] ?? ''))),
+            'description' => self::texto($flight !== '' ? ExpListingScraper::text($flight, $pt($l['description'] ?? '')) : ''),
             'price' => $price,
             'details' => $this->details($l, $price),
             'photos' => $fotos,
