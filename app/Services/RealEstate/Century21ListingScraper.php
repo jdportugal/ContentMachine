@@ -37,7 +37,9 @@ class Century21ListingScraper
     public function parse(string $html, string $url): array
     {
         $flight = ExpListingScraper::flight($html);
-        $l = ExpListingScraper::jsonAfter($flight, '"property":');
+        // The listing object ("property":{"id":…}); some pages first carry a metadata tag
+        // ("property":"og:title") whose next brace is some other object, so match the object itself.
+        $l = ExpListingScraper::jsonAfter($flight, '"property":{"id"') ?? ExpListingScraper::jsonAfter($flight, '"property":{');
         $fotos = array_values(array_unique(array_filter(array_map('strval', is_array($l) ? (array) ($l['images'] ?? []) : []))));
         if (! is_array($l) || $fotos === []) {
             throw new RuntimeException('Could not read the listing (no data or no photos on that page) — is it a single Century 21 listing URL?');

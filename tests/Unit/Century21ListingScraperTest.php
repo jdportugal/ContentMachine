@@ -12,9 +12,9 @@ class Century21ListingScraperTest extends TestCase
     private const URL = 'https://century21.pt/comprar/C0242-02837';
 
     /** The page as Century 21 serves it: the listing in the Next.js stream, split across push() calls. */
-    private function pagina(array $property, string $descricao): string
+    private function pagina(array $property, string $descricao, string $antes = ''): string
     {
-        $stream = '9:["$","$L21",null,{"property":'.json_encode($property).'}]'
+        $stream = $antes.'9:["$","$L21",null,{"property":'.json_encode($property).'}]'
             ."\n25:T".dechex(strlen($descricao)).','.$descricao.'26:["$","section"]';
         $metade = intdiv(strlen($stream), 2);
         $html = '';
@@ -97,5 +97,19 @@ class Century21ListingScraperTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         (new Century21ListingScraper)->parse('<html><body>CENTURY 21</body></html>', 'https://century21.pt/comprar');
+    }
+
+    /** Some pages carry a metadata tag named "property" (og:title) before the listing: read the listing, not that. */
+    public function test_a_metadata_property_tag_before_the_listing_is_skipped(): void
+    {
+        $property = ['id' => 825331, 'asset_type' => 'apartment', 'ad_type' => 'sell', 'price' => 330000, 'title' => ['pt' => 'T3 Duplex'],
+            'description' => ['pt' => 'Texto'], 'images' => ['https://images.century21.pt/a/1.jpg', 'https://images.century21.pt/a/2.jpg'],
+            'agent' => ['name' => 'Liliana Santos'], 'agency' => ['name' => 'CENTURY 21 Best Choice']];
+        $antes = '2:[["$","meta","0",{"property":"og:title","content":"T3 Duplex | C0500-00238"}],["$","meta","1",{"name":"x","content":"y"}]]'."\n";
+
+        $l = (new Century21ListingScraper)->parse($this->pagina($property, 'Texto', $antes), self::URL);
+
+        $this->assertSame(['https://images.century21.pt/a/1.jpg', 'https://images.century21.pt/a/2.jpg'], $l['photos']);
+        $this->assertSame('T3 Duplex', $l['title']);
     }
 }
