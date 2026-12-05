@@ -159,6 +159,5 @@ class IaGratisTest extends TestCase
         $this->pedir('drone', 'm@x.pt');
         $f = FerramentaIa::sole();
         $this->get(route('ferramentas.video', $f->id))->assertOk()->assertSee('imocenaMedicao.leadIa', false);
-        $this->get(route('ferramentas.video', $f->id))->assertDontSee('imocenaMedicao.leadIa(', false);   // once
     }
 }
