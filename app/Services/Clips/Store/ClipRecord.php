@@ -98,6 +98,12 @@ class ClipRecord
     {
         $atual = $this->store->find($this->id())?->attributes ?? $this->attributes;
         $this->attributes = array_merge($atual, $attrs);
+        // When each stage starts (meta.tempos: [[status, ISO time], …]), to see where a video's minutes go.
+        if (isset($attrs['status']) && $attrs['status'] !== ($atual['status'] ?? null)) {
+            $meta = (array) ($this->attributes['meta'] ?? []);
+            $meta['tempos'] = array_slice([...(array) ($meta['tempos'] ?? []), [(string) $attrs['status'], now()->toIso8601String()]], -60);
+            $this->attributes['meta'] = $meta;
+        }
         $this->store->save($this);
 
         return $this;

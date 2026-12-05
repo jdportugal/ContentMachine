@@ -70,6 +70,7 @@ class ClipStore
         // Every clip keeps the theme it was made in (the current one unless given):
         // its jobs plan and render with that theme's design, SFX and backgrounds.
         $attrs['meta'] = (array) ($attrs['meta'] ?? []) + ['theme' => app(ThemeContext::class)->current()->slug];
+        $attrs['meta']['tempos'] ??= [[(string) ($attrs['status'] ?? ClipRecord::STATUS_DRAFT), $now]];
         $record = new ClipRecord($this, array_merge([
             'status' => ClipRecord::STATUS_DRAFT,
         ], $attrs, [
@@ -87,10 +88,12 @@ class ClipStore
     {
         $record->attributes['updated_at'] = now()->toIso8601String();
         @mkdir($this->dir(), 0775, true);
-        file_put_contents(
-            $this->path($record->id),
-            json_encode($record->attributes, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        );
+        // Written aside and renamed into place: with several workers (and the web page polling),
+        // a reader never sees a half-written clip.
+        $path = $this->path($record->id);
+        $tmp = $path.'.'.getmypid().'.tmp';
+        file_put_contents($tmp, json_encode($record->attributes, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        rename($tmp, $path);
     }
 
     public function delete(string $id): void

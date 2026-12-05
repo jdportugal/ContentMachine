@@ -519,7 +519,10 @@ return [
         'timeout' => (int) env('WORKER_TIMEOUT', 1800),
         'tries' => (int) env('WORKER_TRIES', 3),
         'queues' => [
-            'default' => 'Clips, plans, renders — the main pipeline',
+            'default' => 'Clips and plans — the main pipeline (3 workers)',
+            'render' => 'Final renders, one at a time (all cores)',
+            'default-bulk' => 'Outreach/batch clips, after customers',
+            'render-bulk' => 'Outreach/batch renders, after customers',
             'previews' => 'SFX and background preview renders',
             'media' => 'Publicações card images (kie.ai)',
         ],

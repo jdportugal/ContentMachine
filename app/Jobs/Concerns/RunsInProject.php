@@ -33,6 +33,11 @@ trait RunsInProject
         $this->projectSlug = app(ProjectContext::class)->current()->slug;
         $this->themeSlug = app(ThemeContext::class)->current()->slug;
         $this->middleware[] = new ActivateProject($this->projectSlug, $this->themeSlug);
+        // A clip's pipeline job: renders on their own one-worker queue, bulk (outreach) behind customers.
+        // A job that names its queue itself (previews) does so after this and keeps it.
+        if ($this->queue === null && str_starts_with(static::class, 'App\\Jobs\\Clips\\')) {
+            $this->onQueue(\App\Services\Clips\Fila::para($this->clipId ?? $this->projectId ?? null, $this instanceof \App\Jobs\Clips\RenderJob));
+        }
     }
 
     /** Re-activate the captured project — call first thing in handle(). */
