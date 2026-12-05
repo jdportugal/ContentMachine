@@ -449,7 +449,7 @@ class Ferramentas
         $user = $contas->contaPara($email, $nome ?: null);
         $contas->entrar($user);
         $f = $this->criar($user, $d['ferramenta'], $foto);
-        $f->update(['gratis' => true, 'opcoes' => [...($f->opcoes ?? []), 'origem' => \App\Services\Marketing\Origem::atual()]]);   // which ad it came from
+        $f->update(['gratis' => true, 'opcoes' => [...($f->opcoes ?? []), 'origem' => \App\Services\Marketing\Origem::atual(), 'demo' => $demo]]);   // which ad and page it came from
         if ($direcao !== null) {
             $this->direcao($f, $direcao);
         }

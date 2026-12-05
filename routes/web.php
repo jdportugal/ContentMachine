@@ -183,11 +183,16 @@ Route::get('/obrigado', function (LinkDeAcesso $contas) {
     $ferramenta = $compra ? \App\Services\Pagamentos\Compras::ferramentaId((string) (json_decode((string) $compra->dados, true)['client_reference_id'] ?? '')) : null;
     if ($compra && ($ferramenta || $compra->videos_ia > 0) && Auth::check()) {
         $f = $ferramenta ? \App\Models\FerramentaIa::where('user_id', Auth::id())->find($ferramenta) : null;
+        // A pack bought from the free AI video: credited to the ad that brought that video, if this browser has none.
+        if ($f && ! \App\Services\Marketing\Origem::json() && ! DB::table('compras')->where('id', $compra->id)->value('origem') && ($o = $f->opcoes['origem'] ?? null)) {
+            DB::table('compras')->where('id', $compra->id)->update(['origem' => json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        }
         if ($f && \App\Services\Ferramentas\MarcaDagua::aplica($f)) {
             app(\App\Services\Ferramentas\Ferramentas::class)->tirarMarca($f);   // bought from the free video: its watermark goes
         }
 
-        return redirect($f ? route('ferramentas.video', $f->id) : route('ferramentas'))->with('pago', true);
+        // The browser's Purchase, fired on the page it lands on (x-medicao): this one is never shown.
+        return redirect($f ? route('ferramentas.video', $f->id) : route('ferramentas'))->with('pago', true)->with('medir_compra', $medir);
     }
 
     // Imoplanta: back to what was bought (its webhook starts it): the property, or the list for a pack.

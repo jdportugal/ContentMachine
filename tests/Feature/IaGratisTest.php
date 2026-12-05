@@ -132,4 +132,33 @@ class IaGratisTest extends TestCase
         Livewire::test(\App\Livewire\IaGratis::class, ['demo' => 'construcao'])->assertSet('passo', 'foto')->assertSet('email', 'ana@x.pt');
         $this->assertSame(0, FerramentaIa::count());
     }
+
+    public function test_the_ad_the_page_came_from_is_kept_the_browser_lead_is_handed_over_and_the_report_lists_it(): void
+    {
+        $ad = ['utm_source' => 'meta', 'utm_medium' => 'paid', 'utm_campaign' => 'IA', 'utm_content' => 'ia-drone-a'];
+        session(['origem' => $ad]);
+        $this->pedir('drone', 'ad@x.pt');
+        $f = FerramentaIa::sole();
+        $this->assertSame('ia-drone-a', $f->opcoes['origem']['utm_content']);
+        $this->assertSame('drone', $f->opcoes['demo']);
+        $this->assertSame(['id' => $f->id, 'demo' => 'drone'], session('medir_lead_ia'));
+        $this->assertSame('ia-drone-a', json_decode((string) DB::table('landing_eventos')->where('tipo', 'ia-email')->value('origem'), true)['utm_content']);
+
+        config(['contentmachine.relatorio.token' => $token = 'tok-0123456789abcdef0123456789abcdef']);
+        $r = $this->withHeader('Authorization', 'Bearer '.$token)->getJson('/interno/resumo')->assertOk()->json('ia_gratis');
+        $this->assertSame(1, $r['emails']);
+        $this->assertSame(1, $r['videos']);
+        $this->assertSame('drone', $r['lista'][0]['pagina']);
+        $this->assertSame('ia-drone-a', $r['lista'][0]['anuncio']);
+        $this->assertSame(['emails' => 1, 'videos' => 1, 'pagos' => 0], $r['por_pagina']['drone']);
+    }
+
+    public function test_the_measurement_runs_on_the_customers_app_pages_and_fires_what_was_handed_over(): void
+    {
+        config(['contentmachine.meta_pixel' => '123']);
+        $this->pedir('drone', 'm@x.pt');
+        $f = FerramentaIa::sole();
+        $this->get(route('ferramentas.video', $f->id))->assertOk()->assertSee('imocenaMedicao.leadIa', false);
+        $this->get(route('ferramentas.video', $f->id))->assertDontSee('imocenaMedicao.leadIa(', false);   // once
+    }
 }

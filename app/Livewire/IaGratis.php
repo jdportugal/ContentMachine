@@ -122,6 +122,7 @@ class IaGratis extends Component
         session()->forget('ia_inicio');
         app(\App\Services\Marketing\MetaConversoes::class)->enviar('Lead', 'ia-'.$f->id, ['content_name' => $this->demo], $f->user->email, \App\Services\Marketing\Origem::atual());
 
+        session()->flash('medir_lead_ia', ['id' => $f->id, 'demo' => $this->demo]);   // the browser's Lead, fired on the next page (x-medicao)
         return $this->redirectRoute('ferramentas.video', $f->id, navigate: false);
     }
 

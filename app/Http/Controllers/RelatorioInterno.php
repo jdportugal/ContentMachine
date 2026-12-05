@@ -35,6 +35,7 @@ class RelatorioInterno
             'visitas' => $this->visitas($de, $ate),
             'pedidos' => $this->pedidos($de, $ate),
             'compras' => $this->compras($de, $ate),
+            'ia_gratis' => $this->iaGratis($de, $ate),
             'eventos' => DB::table('landing_eventos')->whereBetween('created_at', [$de->utc(), $ate->utc()])
                 ->select('tipo', DB::raw('count(*) as n'))->groupBy('tipo')->orderByDesc('n')->pluck('n', 'tipo'),
             'custos_usd' => $this->custos($de, $ate),
@@ -139,6 +140,51 @@ class RelatorioInterno
             'pagos' => count(array_filter($lista, fn ($l) => $l['pago'])),
             'falhados' => count(array_filter($lista, fn ($l) => $l['falhou'])),
             'por_canal' => $porCanal,
+            'lista' => $lista,
+        ];
+    }
+
+    /**
+     * The free AI videos (the /ia/<type> pages): who left an email (step 1), whose video started, was made, and
+     * who paid to clear its watermark, each with its channel and ad (utm_content), like the listing videos.
+     */
+    private function iaGratis(CarbonImmutable $de, CarbonImmutable $ate): array
+    {
+        $lista = [];
+        foreach (DB::table('ferramentas_ia')->where('gratis', true)->whereBetween('created_at', [$de->utc(), $ate->utc()])->orderBy('id')->get() as $f) {
+            $opcoes = json_decode((string) $f->opcoes, true) ?: [];
+            $o = is_array($opcoes['origem'] ?? null) && $opcoes['origem'] !== [] ? $opcoes['origem'] : null;
+            $lista[] = [
+                'id' => $f->id,
+                'hora' => self::hora($f->created_at),
+                'pagina' => $opcoes['demo'] ?? $f->ferramenta,
+                'canal' => Canal::de($o),
+                'anuncio' => $o['utm_content'] ?? null,
+                'estado' => $f->estado,
+                'pronto' => $f->estado === \App\Models\FerramentaIa::PRONTO,
+                'falhou' => ! empty($f->erro),
+                'pago' => ! empty($f->limpo_em),
+            ];
+        }
+        $emails = DB::table('landing_eventos')->where('tipo', 'ia-email')->whereBetween('created_at', [$de->utc(), $ate->utc()])->get(['origem', 'nota']);
+        $porPagina = [];
+        foreach ($emails as $e) {
+            $pagina = trim(explode('·', (string) $e->nota)[0]) ?: '?';
+            $porPagina[$pagina]['emails'] = ($porPagina[$pagina]['emails'] ?? 0) + 1;
+        }
+        foreach ($lista as $v) {
+            $porPagina[$v['pagina']]['videos'] = ($porPagina[$v['pagina']]['videos'] ?? 0) + 1;
+            $porPagina[$v['pagina']]['pagos'] = ($porPagina[$v['pagina']]['pagos'] ?? 0) + ($v['pago'] ? 1 : 0);
+        }
+
+        return [
+            'emails' => $emails->count(),
+            'videos' => count($lista),
+            'prontos' => count(array_filter($lista, fn ($v) => $v['pronto'])),
+            'falhados' => count(array_filter($lista, fn ($v) => $v['falhou'])),
+            'pagos' => count(array_filter($lista, fn ($v) => $v['pago'])),
+            'por_canal' => array_count_values(array_column($lista, 'canal')),
+            'por_pagina' => $porPagina,
             'lista' => $lista,
         ];
     }
