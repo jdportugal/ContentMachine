@@ -433,7 +433,7 @@ class Ferramentas
      * and they are signed in; a demo page's tool (and the remodel's type of works) is used. Returns the video, or the
      * reason in Portuguese: 'conta' (that email already has an account: sign in), 'limite' (too many from here today).
      */
-    public function criarGratis(string $email, string $demo, UploadedFile $foto, string $texto = '', ?string $direcao = null): FerramentaIa|string
+    public function criarGratis(string $email, string $demo, UploadedFile $foto, string $texto = '', ?string $direcao = null, ?string $nome = null): FerramentaIa|string
     {
         $email = mb_strtolower(trim($email));
         if (User::whereRaw('lower(email) = ?', [$email])->exists()) {
@@ -446,7 +446,7 @@ class Ferramentas
         \Illuminate\Support\Facades\RateLimiter::hit($chave, 86400);
         $d = self::demos()[$demo];
         $contas = app(\App\Services\Contas\LinkDeAcesso::class);
-        $user = $contas->contaPara($email);
+        $user = $contas->contaPara($email, $nome ?: null);
         $contas->entrar($user);
         $f = $this->criar($user, $d['ferramenta'], $foto);
         $f->update(['gratis' => true, 'opcoes' => [...($f->opcoes ?? []), 'origem' => \App\Services\Marketing\Origem::atual()]]);   // which ad it came from
