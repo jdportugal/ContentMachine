@@ -81,9 +81,9 @@
                 <button type="button" x-on:click="carregar || $refs.ficheiro.click()" aria-label="Escolher fotografia"
                         class="relative aspect-video rounded-xl overflow-hidden bg-[#EDEAE3] flex items-center justify-center {{ $foto || $v ? '' : 'border-2 border-dashed border-[#C9C4B8] hover:border-coral' }}">
                     @if ($foto && method_exists($foto, 'isPreviewable') && $foto->isPreviewable())
-                        <img src="{{ $foto->temporaryUrl() }}" alt="A sua fotografia" class="w-full h-full object-cover">
+                        <img src="{{ $foto->temporaryUrl() }}" alt="A sua fotografia" class="w-full h-full object-contain">
                     @elseif ($v)
-                        <img src="{{ $ficheiro('original') }}" alt="A sua fotografia" class="w-full h-full object-cover">
+                        <img src="{{ $ficheiro('original') }}" alt="A sua fotografia" class="w-full h-full object-contain">
                     @else
                         <span class="flex flex-col items-center gap-2 px-6 text-center text-sm text-[#6B7385]">
                             <span class="text-3xl leading-none text-coral" aria-hidden="true">⇪</span>
@@ -202,7 +202,7 @@
                         <span class="font-semibold text-ivory">{{ $rotulo }}</span>
                         @if ($ia) <span class="px-2 py-0.5 rounded bg-cyan text-navy text-[11px] font-bold tracking-wider">IA</span> @endif
                     </figcaption>
-                    <img src="{{ $ficheiro($qual) }}" alt="{{ $rotulo }}" class="w-full aspect-video object-cover bg-[#EDEAE3]">
+                    <img src="{{ $ficheiro($qual) }}" alt="{{ $rotulo }}" class="block w-full max-h-[70vh] object-contain bg-[#EDEAE3]">
                     @if ($ia && count($versoes) > 1)
                         <div class="flex flex-wrap gap-2 px-4 py-3">
                             @foreach ($versoes as $n => $versao)
@@ -273,7 +273,8 @@
         </div>
 
     @elseif ($estado === 'pronto')
-        <video src="{{ $ficheiro('video') }}" poster="{{ $ficheiro('inicio') }}" controls playsinline class="mt-6 w-full rounded-2xl bg-navy aspect-video"></video>
+        {{-- the video's own shape: a vertical (9:16) photo gives a vertical video, shown whole, not in a 16:9 box --}}
+        <video src="{{ $ficheiro('video') }}" poster="{{ $ficheiro('inicio') }}" controls playsinline class="mt-6 block w-full max-h-[80vh] object-contain rounded-2xl bg-navy"></video>
         @if ($comMarca)
             {{-- the free video: watermarked until one credit clears it (user, 2026-12-05) --}}
             <div class="mt-6 rounded-2xl bg-navy text-ivory p-6 flex flex-col gap-3">
