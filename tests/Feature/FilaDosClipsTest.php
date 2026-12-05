@@ -49,11 +49,12 @@ class FilaDosClipsTest extends TestCase
     public function test_each_stage_is_timed(): void
     {
         Queue::fake();
+        $this->travelTo('2026-12-05 10:00:00');
         $clip = app(ListingImport::class)->start('https://www.remax.pt/pt/imoveis/apartamento-t2/123456');
-        $this->travel(2)->minutes();
+        $this->travelTo('2026-12-05 10:02:00');
         $clip->update(['status' => ClipRecord::STATUS_TRANSCRIBING]);
         $clip->update(['status' => ClipRecord::STATUS_TRANSCRIBING, 'error' => null]);   // same stage: not a new mark
-        $this->travel(3)->minutes();
+        $this->travelTo('2026-12-05 10:07:00');
         $clip->update(['status' => ClipRecord::STATUS_RENDERING]);
 
         $tempos = $clip->refresh()->meta['tempos'];
