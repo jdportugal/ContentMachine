@@ -183,6 +183,9 @@ Route::get('/obrigado', function (LinkDeAcesso $contas) {
     $ferramenta = $compra ? \App\Services\Pagamentos\Compras::ferramentaId((string) (json_decode((string) $compra->dados, true)['client_reference_id'] ?? '')) : null;
     if ($compra && ($ferramenta || $compra->videos_ia > 0) && Auth::check()) {
         $f = $ferramenta ? \App\Models\FerramentaIa::where('user_id', Auth::id())->find($ferramenta) : null;
+        if ($f && \App\Services\Ferramentas\MarcaDagua::aplica($f)) {
+            app(\App\Services\Ferramentas\Ferramentas::class)->tirarMarca($f);   // bought from the free video: its watermark goes
+        }
 
         return redirect($f ? route('ferramentas.video', $f->id) : route('ferramentas'))->with('pago', true);
     }
@@ -265,6 +268,40 @@ Route::match(['get', 'post'], '/emails/cancelar/{lead}', function (int $lead) {
 Route::view('/da-planta-ao-video', 'imoplanta.landing')->name('plantas.sobre');
 // Ferramentas IA's landing page: each tool with its example clip (public/exemplos-ia).
 Route::view('/ferramentas-ia', 'ferramentas.landing')->name('ferramentas.sobre');
+
+// One page per AI video type, for its ads (user, 2026-12-05): the first one free for someone not yet registered.
+Route::get('/ia/{demo}', fn (string $demo) => view('ferramentas.pagina', ['demo' => $demo]))
+    ->whereIn('demo', array_keys(\App\Services\Ferramentas\Ferramentas::demos()))->name('ferramentas.pagina');
+Route::post('/ia/{demo}', function (string $demo, \Illuminate\Http\Request $request, \App\Services\Ferramentas\Ferramentas $ferramentas) {
+    if (Auth::check()) {
+        return redirect(\App\Services\Ferramentas\Ferramentas::linkDemo($demo));
+    }
+    $tipo = \App\Services\Ferramentas\Ferramentas::lista()[\App\Services\Ferramentas\Ferramentas::demos()[$demo]['ferramenta']];
+    $dados = $request->validate([
+        'email' => 'required|email:rfc|max:190',
+        'foto' => 'required|image|mimes:jpg,jpeg,png,webp|max:15360',
+        'texto' => 'nullable|string|max:300',
+        'direcao' => ['nullable', \Illuminate\Validation\Rule::in(array_keys($tipo['direcao'] ?? []))],
+    ], [
+        'email.*' => 'Escreva um email válido.',
+        'foto.required' => 'Escolha uma fotografia.',
+        'foto.*' => 'A fotografia tem de ser uma imagem JPG, PNG ou WebP com menos de 15 MB.',
+    ]);
+    $f = $ferramentas->criarGratis($dados['email'], $demo, $request->file('foto'), (string) ($dados['texto'] ?? ''), $dados['direcao'] ?? null);
+    if ($f === 'conta') {   // already a customer: a sign-in link back to this tool, to use their credits
+        $user = \App\Models\User::whereRaw('lower(email) = ?', [mb_strtolower(trim($dados['email']))])->first();
+        app(\App\Services\Contas\LinkDeAcesso::class)->enviar($user, 'Entre na Imocena e faça o seu vídeo IA',
+            'Este email já tem conta Imocena. Clique no botão para entrar e fazer o vídeo com os créditos da sua conta.', \App\Services\Ferramentas\Ferramentas::linkDemo($demo));
+
+        return back()->with('ia_enviado', 'Este email já tem conta Imocena. Enviámos-lhe um link para entrar e fazer o vídeo com os créditos da sua conta.');
+    }
+    if ($f === 'limite') {
+        return back()->withInput()->withErrors(['email' => 'Já foram pedidos vídeos grátis a partir desta ligação hoje. Volte amanhã ou entre na sua conta.']);
+    }
+    app(\App\Services\Marketing\MetaConversoes::class)->enviar('Lead', 'ia-'.$f->id, ['content_name' => $demo], $f->user->email, \App\Services\Marketing\Origem::atual());
+
+    return redirect()->route('ferramentas.video', $f->id);
+})->whereIn('demo', array_keys(\App\Services\Ferramentas\Ferramentas::demos()))->middleware('throttle:10,1')->name('ferramentas.gratis');
 
 
 // ── Authentication ───────────────────────────────────────────────────────────
@@ -463,6 +500,10 @@ Route::middleware('auth')->group(function () {
             abort_unless($video->user_id === Auth::id() || Auth::user()->is_admin, 404);
             $path = $video->{$qual};
             $disk = Storage::disk(config('contentmachine.imoplanta.disk'));
+            // The free video, until a credit clears it: the watermarked clip and AI pictures (their photo stays theirs).
+            if (\App\Services\Ferramentas\MarcaDagua::aplica($video) && $path && ($qual === 'video' || in_array($qual, $video->quadrosIa(), true))) {
+                $path = ($qual === 'video' ? $video->marca : app(\App\Services\Ferramentas\MarcaDagua::class)->imagem($path)) ?: $path;
+            }
             abort_unless($path && $disk->exists($path), 404);
             if (request()->boolean('baixar')) {
                 return response()->download($disk->path($path), 'imocena-'.$video->ferramenta.'-'.$video->id.'-'.$qual.'.'.pathinfo($path, PATHINFO_EXTENSION));

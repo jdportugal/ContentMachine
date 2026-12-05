@@ -645,6 +645,8 @@ return [
         ],
         'editar_imagem' => 2,   // changes to the AI frame, per video (user, 2026-11-28)
         'refazer_video' => 1,   // new versions of the clip, per video (user, 2026-11-28)
+        // The first AI video free for someone not yet registered (user, 2026-12-05), at most this many per IP a day.
+        'gratis_por_ip' => (int) env('FERRAMENTAS_GRATIS_POR_IP', 2),
         // Who gets the "kie.ai out of credits" email (comma-separated); empty: every admin account
         'alertas_email' => env('ALERTAS_EMAIL', ''),
         // The photo check (Analista): a simple look at one photo, so the cheap vision model (Opus cost ~$0.20 a photo)

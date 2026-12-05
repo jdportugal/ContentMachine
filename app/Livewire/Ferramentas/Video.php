@@ -147,6 +147,15 @@ class Video extends Component
         $this->video->refresh();
     }
 
+    /** «Tirar a marca d'água» on the free video: one credit (none left: the packs show, as for a new video). */
+    public function tirarMarca(Ferramentas $ferramentas): void
+    {
+        if (! $ferramentas->tirarMarca($this->video)) {
+            $this->addError('marca', 'Não tem créditos suficientes. Compre um pack para tirar a marca d\'água.');
+        }
+        $this->video->refresh();
+    }
+
     public function render()
     {
         $this->video?->refresh();

@@ -4,7 +4,9 @@
     $comVideo = $tipo['video'] ?? true;   // the cleanup: a photo tool, its approved photo is the result
     $passos = $comVideo ? ['Fotografia', 'Imagens', 'Vídeo'] : ['Fotografia', 'Fotografia limpa', 'Pronta'];
     $passo = ['rascunho' => 0, 'a_enquadrar' => 1, 'a_aprovar' => 1, 'a_animar' => 2, 'pronto' => 2][$estado];
-    $ficheiro = fn (string $qual, array $q = []) => route('ferramentas.ficheiro', [$v->id, $qual, ...$q, 'v' => substr(md5((string) $v->{$qual}), 0, 8)]);
+    // the version also changes when a free video's watermark is cleared, so the browser fetches the clean file
+    $ficheiro = fn (string $qual, array $q = []) => route('ferramentas.ficheiro', [$v->id, $qual, ...$q, 'v' => substr(md5((string) $v->{$qual}.'|'.$v->limpo_em), 0, 8)]);
+    $comMarca = $v && \App\Services\Ferramentas\MarcaDagua::aplica($v);
     $quadrosIa = $tipo['ai'];
     $custo = \App\Services\Ferramentas\Ferramentas::creditos($ferramenta, $obra);   // the remodel: its type of works' price
     $semVideos = $disponiveis !== null && $disponiveis < $custo;   // fewer credits than this tool costs
@@ -189,6 +191,8 @@
             </div>
         @endif
 
+    @elseif ($estado === 'a_aprovar' && $v->gratis)
+        <div wire:poll.3s class="mt-6 rounded-2xl bg-white border border-[#E4E1DA] p-7 text-navy">As imagens estão feitas. A criar o vídeo…</div>
     @elseif ($estado === 'a_aprovar')
         <div class="mt-6 grid gap-5 md:grid-cols-2 items-start">
             @foreach (['inicio' => 'Início · '.$tipo['inicio'], 'fim' => 'Fim · '.$tipo['fim']] as $qual => $rotulo)
@@ -249,6 +253,20 @@
             <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-navy/80 text-ivory text-xs font-semibold">Depois</span>
             <input type="range" min="0" max="100" x-model="corte" aria-label="Comparar antes e depois" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">
         </div>
+        @if ($comMarca)
+            {{-- the free video: watermarked until one credit clears it (user, 2026-12-05) --}}
+            <div class="mt-6 rounded-2xl bg-navy text-ivory p-6 flex flex-col gap-3">
+                <span class="text-[11px] tracking-[.24em] text-cyan">O SEU {{ $comVideo ? 'VÍDEO' : 'RESULTADO' }} GRÁTIS</span>
+                <h2 class="font-display text-[26px] leading-tight">Gostou? Tire a marca d'água.</h2>
+                <p class="text-sm text-[#C9CED6]">{{ $comVideo ? 'O vídeo e as imagens' : 'A fotografia' }} ficam sem marca d'água, em alta definição, por {{ \App\Services\Pagamentos\Creditos::rotulo(\App\Services\Ferramentas\Ferramentas::CREDITOS_MARCA) }}.</p>
+                @if ($disponiveis === null || $disponiveis >= \App\Services\Ferramentas\Ferramentas::CREDITOS_MARCA)
+                    <button type="button" wire:click="tirarMarca" wire:loading.attr="disabled" class="self-start {{ $botao }}">Tirar a marca d'água · {{ \App\Services\Pagamentos\Creditos::rotulo(\App\Services\Ferramentas\Ferramentas::CREDITOS_MARCA) }} →</button>
+                @else
+                    @include('livewire.ferramentas.packs', ['video' => $v])
+                @endif
+                @error('marca') <span class="text-sm text-coral">{{ $message }}</span> @enderror
+            </div>
+        @endif
         <div class="mt-4 flex flex-wrap gap-3">
             <a href="{{ $ficheiro('fim', ['baixar' => 1]) }}" class="inline-flex items-center {{ $botao }}">Descarregar fotografia limpa</a>
             <a href="{{ $ficheiro('original', ['baixar' => 1]) }}" class="inline-flex items-center {{ $secundario }}">Fotografia original</a>
@@ -256,11 +274,28 @@
 
     @elseif ($estado === 'pronto')
         <video src="{{ $ficheiro('video') }}" poster="{{ $ficheiro('inicio') }}" controls playsinline class="mt-6 w-full rounded-2xl bg-navy aspect-video"></video>
+        @if ($comMarca)
+            {{-- the free video: watermarked until one credit clears it (user, 2026-12-05) --}}
+            <div class="mt-6 rounded-2xl bg-navy text-ivory p-6 flex flex-col gap-3">
+                <span class="text-[11px] tracking-[.24em] text-cyan">O SEU {{ $comVideo ? 'VÍDEO' : 'RESULTADO' }} GRÁTIS</span>
+                <h2 class="font-display text-[26px] leading-tight">Gostou? Tire a marca d'água.</h2>
+                <p class="text-sm text-[#C9CED6]">{{ $comVideo ? 'O vídeo e as imagens' : 'A fotografia' }} ficam sem marca d'água, em alta definição, por {{ \App\Services\Pagamentos\Creditos::rotulo(\App\Services\Ferramentas\Ferramentas::CREDITOS_MARCA) }}.</p>
+                @if ($disponiveis === null || $disponiveis >= \App\Services\Ferramentas\Ferramentas::CREDITOS_MARCA)
+                    <button type="button" wire:click="tirarMarca" wire:loading.attr="disabled" class="self-start {{ $botao }}">Tirar a marca d'água · {{ \App\Services\Pagamentos\Creditos::rotulo(\App\Services\Ferramentas\Ferramentas::CREDITOS_MARCA) }} →</button>
+                @else
+                    @include('livewire.ferramentas.packs', ['video' => $v])
+                @endif
+                @error('marca') <span class="text-sm text-coral">{{ $message }}</span> @enderror
+            </div>
+        @endif
         <div class="mt-4 flex flex-wrap gap-3">
             <a href="{{ $ficheiro('video', ['baixar' => 1]) }}" class="inline-flex items-center {{ $botao }}">Descarregar vídeo</a>
             <a href="{{ $ficheiro('inicio', ['baixar' => 1]) }}" class="inline-flex items-center {{ $secundario }}">Imagem de início</a>
             <a href="{{ $ficheiro('fim', ['baixar' => 1]) }}" class="inline-flex items-center {{ $secundario }}">Imagem de fim</a>
         </div>
+        @if ($v->gratis)
+            <p class="mt-6 text-sm text-[#6B7385]">O vídeo grátis não inclui novas versões. Para outro resultado, <a href="{{ route('ferramentas') }}" class="underline">faça um vídeo novo</a>.</p>
+        @else
         <form wire:submit="refazer" class="mt-6 rounded-2xl bg-white border border-[#E4E1DA] p-6 flex flex-col gap-3">
             <h2 class="font-display text-2xl text-ivory">Não ficou como queria?</h2>
             @if ($v->refeitosRestantes() > 0 || auth()->user()->is_admin)
@@ -275,5 +310,6 @@
                 <p class="text-sm text-[#6B7385]">Já usou {{ config('contentmachine.ferramentas.refazer_video') === 1 ? 'a nova versão' : 'as '.config('contentmachine.ferramentas.refazer_video').' novas versões' }} deste vídeo. Para outro resultado, comece um vídeo novo.</p>
             @endif
         </form>
+        @endif
     @endif
 </div>

@@ -257,7 +257,7 @@ class Ferramentas
         $user = $f->user;
         $n = $f->preco();
         $ok = DB::transaction(function () use ($f, $user, $n) {
-            $semCusto = $user->is_admin || $user->imoplantaGratis();
+            $semCusto = $user->is_admin || $user->imoplantaGratis() || $f->gratis;   // the free first one (criarGratis)
             if (! FerramentaIa::whereKey($f->id)->where('estado', FerramentaIa::RASCUNHO)->lockForUpdate()->exists()) {
                 return false;
             }
@@ -292,7 +292,7 @@ class Ferramentas
     public function alterar(FerramentaIa $f, string $qual, string $pedido): bool
     {
         $pedido = trim($pedido);
-        if ($pedido === '' || ! in_array($qual, $f->quadrosIa(), true) || ($f->edicoesRestantes() < 1 && ! $f->user->is_admin)) {
+        if ($f->gratis || $pedido === '' || ! in_array($qual, $f->quadrosIa(), true) || ($f->edicoesRestantes() < 1 && ! $f->user->is_admin)) {
             return false;
         }
         if (FerramentaIa::whereKey($f->id)->where('estado', FerramentaIa::A_APROVAR)
@@ -404,7 +404,7 @@ class Ferramentas
     /** A new version of the clip from the same frames, with the customer's note (up to refazer_video). */
     public function refazer(FerramentaIa $f, string $nota): bool
     {
-        if (! ($f->tipo()['video'] ?? true) || ($f->refeitosRestantes() < 1 && ! $f->user->is_admin)) {
+        if ($f->gratis || ! ($f->tipo()['video'] ?? true) || ($f->refeitosRestantes() < 1 && ! $f->user->is_admin)) {
             return false;
         }
         if (FerramentaIa::whereKey($f->id)->where('estado', FerramentaIa::PRONTO)
@@ -422,6 +422,62 @@ class Ferramentas
         $refazer
             ? $f->update(['estado' => FerramentaIa::PRONTO, 'refeitos' => max(0, $f->refeitos - 1), 'erro' => $erro])
             : $f->update(['estado' => FerramentaIa::A_APROVAR, 'erro' => $erro]);
+    }
+
+    /** The credits it takes to clear a free video's watermark (user, 2026-12-05). */
+    public const CREDITOS_MARCA = 1;
+
+    /**
+     * The first AI video free, for someone not yet registered (user, 2026-12-05: email only and it starts at once;
+     * no changes to the pictures and no new version; with a watermark that one credit clears). Their account is made
+     * and they are signed in; a demo page's tool (and the remodel's type of works) is used. Returns the video, or the
+     * reason in Portuguese: 'conta' (that email already has an account: sign in), 'limite' (too many from here today).
+     */
+    public function criarGratis(string $email, string $demo, UploadedFile $foto, string $texto = '', ?string $direcao = null): FerramentaIa|string
+    {
+        $email = mb_strtolower(trim($email));
+        if (User::whereRaw('lower(email) = ?', [$email])->exists()) {
+            return 'conta';
+        }
+        $chave = 'ia-gratis:'.request()->ip();
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($chave, (int) config('contentmachine.ferramentas.gratis_por_ip', 2))) {
+            return 'limite';
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($chave, 86400);
+        $d = self::demos()[$demo];
+        $contas = app(\App\Services\Contas\LinkDeAcesso::class);
+        $user = $contas->contaPara($email);
+        $contas->entrar($user);
+        $f = $this->criar($user, $d['ferramenta'], $foto);
+        $f->update(['gratis' => true, 'opcoes' => [...($f->opcoes ?? []), 'origem' => \App\Services\Marketing\Origem::atual()]]);   // which ad it came from
+        if ($direcao !== null) {
+            $this->direcao($f, $direcao);
+        }
+        if ($d['ferramenta'] === 'remodelacao') {
+            $this->obra($f, substr($demo, strlen('remodelacao-')));
+        }
+        $this->texto($f, $texto);
+        $this->iniciar($f->refresh());
+
+        return $f->refresh();
+    }
+
+    /** «Tirar a marca d'água»: one credit spent (admins and free accounts spend none) and the clean files are theirs. */
+    public function tirarMarca(FerramentaIa $f): bool
+    {
+        if (! MarcaDagua::aplica($f)) {
+            return true;
+        }
+
+        return DB::transaction(function () use ($f) {
+            $user = $f->user;
+            $semCusto = $user->is_admin || $user->imoplantaGratis();
+            if (! $semCusto && ! app(\App\Services\Pagamentos\Creditos::class)->gastar($user, self::CREDITOS_MARCA)) {
+                return false;
+            }
+
+            return FerramentaIa::whereKey($f->id)->whereNull('limpo_em')->update(['limpo_em' => now(), 'updated_at' => now()]) === 1;
+        });
     }
 
     /**

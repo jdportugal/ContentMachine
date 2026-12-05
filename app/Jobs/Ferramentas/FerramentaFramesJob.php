@@ -51,6 +51,9 @@ class FerramentaFramesJob implements ShouldQueue
                 $fotos[$qual] = $f->{$qual} ?: $f->original;
             }
             $f->refresh()->update([...$fotos, ...$novos, 'versoes' => $versoes, 'estado' => FerramentaIa::A_APROVAR, 'erro' => null]);
+            if ($f->gratis) {
+                $ferramentas->aprovar($f);   // the free one has no changes: its pictures go straight to the video
+            }
         } catch (\Throwable $e) {
             Ferramentas::registarFalha($this->alteracao ? 'alteração de imagem' : 'imagens', $f, $e);
             $this->alteracao

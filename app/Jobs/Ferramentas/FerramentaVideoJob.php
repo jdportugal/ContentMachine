@@ -26,13 +26,15 @@ class FerramentaVideoJob implements ShouldQueue
         $this->captureProject();
     }
 
-    public function handle(Realizador $realizador, Ferramentas $ferramentas, CostLedger $custos): void
+    public function handle(Realizador $realizador, Ferramentas $ferramentas, CostLedger $custos, \App\Services\Ferramentas\MarcaDagua $marcas): void
     {
         $f = FerramentaIa::findOrFail($this->video);
         $custos->contexto('ferramenta', (string) $f->id, ['passo' => $this->refazer ? 'video_redo' : 'video']);
         try {
             $video = $realizador->animar($f, $this->refazer ? $f->pedido : null);
-            $f->update(['video' => $video, 'estado' => FerramentaIa::PRONTO, 'erro' => null]);
+            // the free one: its watermarked copy, made before it shows as ready (tried twice; without it the clean one shows)
+            $marca = $f->gratis ? ($marcas->video($f, $video) ?? $marcas->video($f, $video)) : null;
+            $f->update(['video' => $video, 'marca' => $marca, 'estado' => FerramentaIa::PRONTO, 'erro' => null]);
         } catch (\Throwable $e) {
             Ferramentas::registarFalha($this->refazer ? 'nova versão do vídeo' : 'vídeo', $f, $e);
             $ferramentas->devolverVideo($f, $this->refazer, 'Não conseguimos criar o vídeo. Não foi descontado; pode tentar de novo.');
