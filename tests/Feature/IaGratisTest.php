@@ -158,6 +158,6 @@ class IaGratisTest extends TestCase
         config(['contentmachine.meta_pixel' => '123']);
         $this->pedir('drone', 'm@x.pt');
         $f = FerramentaIa::sole();
-        $this->get(route('ferramentas.video', $f->id))->assertOk()->assertSee('imocenaMedicao.leadIa', false);
+        $this->get(route('ferramentas.video', $f->id))->assertOk()->assertSee('leadIa(id, demo) {', false)->assertSee('imocenaMedicao.leadIa('.$f->id, false);
     }
 }

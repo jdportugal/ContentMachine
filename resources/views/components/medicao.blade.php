@@ -38,6 +38,8 @@ window.imocenaMedicao = (function () {
         carregar, quando,
         agencia(a) { quando(() => { window.fbq && fbq('trackCustom', 'EscolheuAgencia', { agencia: a }); window.gtag && gtag('event', 'select_content', { content_type: 'agencia', item_id: a }); if (window.clarity) { clarity('set', 'agencia', a); clarity('event', 'escolheu-agencia'); } }); },
         lead(id) { quando(() => { window.fbq && fbq('track', 'Lead', {}, { eventID: 'lead-' + id }); window.gtag && gtag('event', 'generate_lead', { lead_id: 'lead-' + id }); if (window.clarity) { clarity('event', 'pediu-video'); clarity('upgrade', 'pediu-video'); } }); },
+        // The free AI video (IaGratis): eventID ia-<id>, the same the server sends (MetaConversoes), so Meta counts it once.
+        leadIa(id, demo) { quando(() => { window.fbq && fbq('track', 'Lead', { content_name: demo }, { eventID: 'ia-' + id }); window.gtag && gtag('event', 'generate_lead', { lead_id: 'ia-' + id, item_name: demo }); if (window.clarity) { clarity('event', 'pediu-video-ia'); clarity('upgrade', 'pediu-video-ia'); } }); },
         compra(c) { quando(() => {
             window.fbq && fbq('track', 'Purchase', { value: c.valor, currency: c.moeda, num_items: c.videos, content_type: 'product' }, { eventID: c.id });
             if (window.clarity) { clarity('event', 'comprou'); clarity('upgrade', 'comprou'); }
