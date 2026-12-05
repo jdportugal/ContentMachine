@@ -9,7 +9,7 @@
         <a href="{{ route('home') }}" class="flex items-baseline gap-2.5 text-ivory no-underline"><span class="font-display text-[30px] font-medium">Imocena</span><span class="w-1.5 h-1.5 rounded-full bg-cyan"></span></a>
 
         <h1 class="mt-10 font-display text-[clamp(36px,6vw,52px)] leading-[1.05] text-ivory">Política de privacidade</h1>
-        <p class="{{ $p }}">Última atualização: 10 de novembro de 2026.</p>
+        <p class="{{ $p }}">Última atualização: 5 de dezembro de 2026.</p>
 
         <h2 class="{{ $h2 }}">Quem somos</h2>
         <p class="{{ $p }}">A Imocena (imocena.com) faz vídeos de imóveis para consultores imobiliários a partir do link de um anúncio. O responsável pelo tratamento dos dados descritos aqui é {{ $empresa['nome'] ?: 'a Imocena' }}{{ $empresa['nif'] ? ', NIF '.$empresa['nif'] : '' }}{{ $empresa['morada'] ? ', com sede em '.$empresa['morada'] : '' }}. Contacto para qualquer assunto de privacidade: <a href="mailto:info@imocena.com" class="text-ivory underline">info@imocena.com</a>.</p>
@@ -23,7 +23,16 @@
             <li class="{{ $li }}"><strong class="text-ivory">Avisos de imóveis novos e novidades</strong>, só se marcar a opção no pedido do vídeo: guardamos o seu email e consultamos regularmente (de hora a hora) os seus anúncios públicos no portal, para o avisar quando publicar um imóvel novo. Base: o seu consentimento, que pode retirar com um clique em qualquer email.</li>
             <li class="{{ $li }}"><strong class="text-ivory">Origem da visita</strong> (por exemplo, a campanha ou o site de onde veio) e endereço IP, para segurança e para saber que canais trazem clientes. Base: interesse legítimo.</li>
             <li class="{{ $li }}"><strong class="text-ivory">Medição de anúncios e do site</strong> (Meta, Google e Microsoft Clarity), só com a sua autorização no aviso de cookies. Ver abaixo.</li>
+            <li class="{{ $li }}"><strong class="text-ivory">Públicos de anúncios na Meta</strong> (Facebook e Instagram): o email que nos deu ao criar conta, ao pedir um vídeo ou ao comprar pode ser enviado à Meta, cifrado. Ver <a href="#publicos" class="text-ivory underline">abaixo</a>. Base: interesse legítimo, a que se pode opor a qualquer momento.</li>
         </ul>
+
+        <h2 id="publicos" class="{{ $h2 }}">Públicos de anúncios na Meta</h2>
+        <p class="{{ $p }}">Para mostrar os nossos anúncios a quem lhe interessam, podemos enviar à Meta uma lista com os emails de quem nos deu o seu, cifrados (hash SHA-256) antes de saírem do nosso lado. A Meta usa a lista para:</p>
+        <ul class="mt-2 list-disc pl-5">
+            <li class="{{ $li }}">encontrar profissionais do imobiliário com um perfil parecido com o dos nossos utilizadores (públicos semelhantes), a quem mostrar os nossos anúncios;</li>
+            <li class="{{ $li }}">não lhe mostrar anúncios que já não fazem sentido para si (por exemplo, a oferta do primeiro vídeo grátis, se já o fez) ou mostrar-lhe novidades da Imocena.</li>
+        </ul>
+        <p class="{{ $p }}">A Meta compara cada email cifrado com as suas contas e apaga os que não correspondem; não recebe o email em claro e não nos diz quem é quem, nem nos devolve dados sobre si. Não incluímos contactos que não nos tenha dado diretamente (por exemplo, o contacto de um consultor que aparece num anúncio de um portal). Base: o nosso interesse legítimo em divulgar o serviço a profissionais do setor. Pode opor-se a qualquer momento escrevendo para <a href="mailto:info@imocena.com?subject=Retirar%20dos%20p%C3%BAblicos%20da%20Meta" class="text-ivory underline">info@imocena.com</a>: deixamos de o incluir e pedimos à Meta que o retire na lista seguinte. Também pode gerir os anúncios que vê nas definições de anúncios do Facebook e do Instagram.</p>
 
         <h2 class="{{ $h2 }}">Com quem partilhamos</h2>
         <p class="{{ $p }}">Usamos prestadores que tratam dados por nossa conta, só para estas finalidades:</p>
@@ -32,7 +41,7 @@
             <li class="{{ $li }}">Stripe (pagamentos e faturas);</li>
             <li class="{{ $li }}">Postmark (envio dos emails de acesso e de serviço);</li>
             <li class="{{ $li }}">fornecedores de inteligência artificial que escrevem o texto e geram a voz da narração a partir dos dados do anúncio (Anthropic, ElevenLabs);</li>
-            <li class="{{ $li }}">Meta e Google, só para medição de anúncios, e Microsoft (Clarity), para perceber como o site é usado; só com o seu consentimento.</li>
+            <li class="{{ $li }}">Meta e Google, para medição de anúncios, e Microsoft (Clarity), para perceber como o site é usado, só com o seu consentimento; e a Meta também para os públicos de anúncios descritos acima (emails cifrados).</li>
         </ul>
         <p class="{{ $p }}">Alguns destes prestadores podem tratar dados fora da União Europeia, com as garantias previstas no RGPD (por exemplo, cláusulas contratuais-tipo). Não vendemos dados pessoais.</p>
 

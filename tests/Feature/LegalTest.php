@@ -29,6 +29,8 @@ class LegalTest extends TestCase
             ->assertSee('Eclipsingredients Unipessoal Lda · NIF 517419122')
             ->assertSee('Ao comprar, aceita os');
         $this->get('/privacidade')->assertOk()->assertSee('Eclipsingredients Unipessoal Lda, NIF 517419122');
+        // emails for Meta audiences: told, hashed, never contacts taken from listings, and how to object
+        $this->get('/privacidade')->assertSee('Públicos de anúncios na Meta')->assertSee('hash SHA-256')->assertSee('Não incluímos contactos que não nos tenha dado diretamente')->assertSee('Pode opor-se a qualquer momento');
 
         $this->actingAs(User::factory()->cliente()->create())->get('/conta')->assertOk()->assertSee('/termos', false);
     }
