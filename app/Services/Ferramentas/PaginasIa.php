@@ -15,7 +15,7 @@ final class PaginasIa
         return [
             'drone' => [
                 'titulo' => 'Um vídeo de drone, sem drone',
-                'subtitulo' => 'Envie uma fotografia da fachada. A IA leva a câmara ao ar e dá a volta à casa, a mostrar o telhado, o terreno e a envolvente.',
+                'subtitulo' => 'Envie uma fotografia da fachada. A IA mostra a casa vista do ar, com um movimento lento de drone sobre o telhado, o terreno e a envolvente.',
                 'pontos' => ['Sem piloto, sem licença, sem esperar pelo bom tempo', 'Pronto para o anúncio e para as redes sociais', 'Moradias e casas com terreno à volta'],
                 'foto' => 'Fotografia da fachada, de frente e com a casa inteira',
             ],

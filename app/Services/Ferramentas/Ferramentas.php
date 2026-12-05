@@ -23,8 +23,8 @@ class Ferramentas
     {
         return [
             'drone' => [
-                'nome' => 'Vista drone', 'linha' => 'Um drone dá a volta à casa, visto do ar.',
-                'texto' => 'A partir de uma fotografia da casa, um drone sobrevoa-a e roda à sua volta, a mostrar a casa, o terreno e a envolvente vistos do ar.',
+                'nome' => 'Vista drone', 'linha' => 'A casa vista do ar, com um movimento lento de drone.',
+                'texto' => 'A partir de uma fotografia da casa, a IA mostra-a vista do ar, com um movimento lento de drone sobre o telhado, o terreno e a envolvente.',
                 'envio' => 'Fotografia da fachada ou do exterior', 'inicio' => 'Vista aérea', 'fim' => 'Depois de rodar', 'ai' => ['inicio', 'fim'], 'segundos' => 10, 'creditos' => 2,
                 'exemplo' => 'Ex.: um pouco mais alto, mostrar também o quintal',
             ],
@@ -92,7 +92,7 @@ class Ferramentas
     {
         return [
             'drone' => ['guia' => 'video-drone-imovel-sem-drone', 'ferramenta' => 'drone', 'nome' => 'Vista drone',
-                'texto' => 'Um voo de drone sem drone. A partir de uma fotografia da fachada, a câmara sobe e roda à volta da casa, a mostrar o telhado, o terreno e a envolvente.'],
+                'texto' => 'Um vídeo de drone sem drone. A partir de uma fotografia da fachada, a casa aparece vista do ar, com um movimento lento de câmara sobre o telhado, o terreno e a envolvente.'],
             'lateral' => ['guia' => 'video-movimento-fotografia-imovel', 'ferramenta' => 'lateral', 'nome' => 'Movimento lateral',
                 'texto' => 'A fotografia ganha vida: a câmara desliza devagar para o lado, como num gimbal, e o que está perto passa à frente do fundo. Dá profundidade a salas, quartos e fachadas.'],
             'avanco' => ['guia' => 'video-visita-imovel-uma-fotografia', 'ferramenta' => 'avanco', 'nome' => 'Avançar ou recuar',

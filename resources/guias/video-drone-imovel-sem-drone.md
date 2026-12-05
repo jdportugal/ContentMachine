@@ -2,7 +2,7 @@
 titulo: Vídeo de drone de um imóvel sem drone, com IA
 descricao: Como fazer um vídeo aéreo de uma moradia a partir de uma fotografia da fachada, sem drone nem piloto. Passo a passo com exemplos e preço.
 palavra: vídeo drone imóvel
-resumo: Com a ferramenta Vista drone da Imocena, uma fotografia da fachada tirada do chão transforma-se num vídeo aéreo de 10 segundos em que a câmara sobe e roda à volta da casa. A IA desenha a vista aérea e o ponto de chegada, o cliente aprova as duas imagens e o vídeo fica pronto em poucos minutos. Custa 2 créditos (20 € num pack de 10), sem drone, sem licença e sem marcar visita.
+resumo: Com a ferramenta Vista drone da Imocena, uma fotografia da fachada tirada do chão transforma-se num vídeo aéreo de 10 segundos, com a câmara no ar num movimento lento sobre a casa. A IA desenha a vista aérea e o ponto de chegada, o cliente aprova as duas imagens e o vídeo fica pronto em poucos minutos. Custa 2 créditos (20 € num pack de 10), sem drone, sem licença e sem marcar visita.
 tema: Inteligência artificial
 publicado: 2026-11-28
 ---
@@ -13,7 +13,7 @@ Um plano de drone mostra o que as fotografias tiradas do chão não mostram: o t
 
 ![Vídeo de drone de uma moradia feito com IA a partir de uma fotografia da fachada](/images/guias/ferramentas/drone-resultado.gif)
 
-*Exemplo real feito com a Vista drone: a câmara sobe e roda à volta da casa.*
+*Exemplo real feito com a Vista drone: a casa vista do ar, num movimento lento de câmara.*
 
 ## Quando faz sentido
 
