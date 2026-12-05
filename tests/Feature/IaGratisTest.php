@@ -160,4 +160,12 @@ class IaGratisTest extends TestCase
         $f = FerramentaIa::sole();
         $this->get(route('ferramentas.video', $f->id))->assertOk()->assertSee('leadIa(id, demo) {', false)->assertSee('imocenaMedicao.leadIa('.$f->id, false);
     }
+
+    public function test_the_home_page_shows_every_ai_tool_with_a_link_to_its_free_page(): void
+    {
+        $r = $this->get('/')->assertOk()->assertSee('FERRAMENTAS IA · O 1.º É GRÁTIS')->assertSee('href="#ia"', false);
+        foreach (array_keys(Ferramentas::demos()) as $demo) {
+            $r->assertSee(route('ferramentas.pagina', $demo), false)->assertSee(PaginasIa::textos()[$demo]['titulo']);
+        }
+    }
 }

@@ -21,6 +21,7 @@
             </a>
             <div class="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm">
                 <a href="#como" class="hidden md:inline-flex items-center min-h-11 text-[#D6D9DF] hover:text-ivory">Como funciona</a>
+                <a href="#ia" class="inline-flex items-center min-h-11 text-[#D6D9DF] hover:text-ivory">Ferramentas IA</a>
                 <a href="#blog" class="inline-flex items-center min-h-11 text-[#D6D9DF] hover:text-ivory">Blog</a>
                 <a href="#precos" class="hidden md:inline-flex items-center min-h-11 text-[#D6D9DF] hover:text-ivory">Preços</a>
                 <a href="{{ route('login') }}" class="inline-flex items-center min-h-11 text-[#D6D9DF] hover:text-ivory">Entrar</a>
@@ -115,6 +116,46 @@
                         </li>
                     @endforeach
                 </ul>
+            </div>
+        </section>
+
+        {{-- Ferramentas IA: one card per AI video type, each to its own page (/ia/<demo>), where the first is free.
+             The example clips play only while on screen (preload none: nine videos on one page). --}}
+        <section id="ia" class="bg-navy-2 border-t border-ivory/10 scroll-mt-4">
+            <div class="max-w-[1240px] mx-auto px-6 py-24">
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="max-w-[760px]">
+                        <div class="flex items-center gap-3.5"><span class="w-10 h-px bg-cyan"></span><span class="text-xs tracking-[.32em] text-cyan">FERRAMENTAS IA · O 1.º É GRÁTIS</span></div>
+                        <h2 class="mt-4 font-display text-[clamp(36px,4.6vw,54px)] leading-[1.04] font-normal text-ivory">Uma fotografia, <em>e o vídeo que não tinha.</em></h2>
+                        <p class="mt-5 max-w-[620px] text-[17px] leading-relaxed font-light text-[#C9CED6]">A vista de drone sem drone, a casa remodelada antes da obra, a ruína que volta a ser casa. Envie uma fotografia e a IA faz o vídeo em poucos minutos. O primeiro é grátis: só precisa do seu email.</p>
+                    </div>
+                    <a href="{{ route('ferramentas.sobre') }}" class="inline-flex items-center min-h-11 text-sm text-cyan hover:text-ivory">Ver todas as ferramentas →</a>
+                </div>
+                <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach (\App\Services\Ferramentas\Ferramentas::demos() as $chave => $d)
+                        @php
+                            $ex = \App\Services\Ferramentas\Ferramentas::exemplo($chave);
+                            $t = \App\Services\Ferramentas\PaginasIa::textos()[$chave] ?? null;
+                        @endphp
+                        <a href="{{ route('ferramentas.pagina', $chave) }}" class="group flex flex-col rounded-2xl overflow-hidden bg-navy border border-ivory/10 no-underline transition hover:border-cyan hover:-translate-y-0.5">
+                            <div class="relative aspect-video bg-navy-3">
+                                @if ($ex['video'])
+                                    <video src="{{ $ex['video'] }}" @if ($ex['poster']) poster="{{ $ex['poster'] }}" @endif muted loop playsinline preload="none"
+                                           x-data x-intersect:enter="$el.play().catch(() => {})" x-intersect:leave="$el.pause()"
+                                           class="absolute inset-0 w-full h-full object-cover" aria-label="Exemplo: {{ $d['nome'] }}"></video>
+                                @elseif ($ex['poster'])
+                                    <img src="{{ $ex['poster'] }}" alt="Exemplo: {{ $d['nome'] }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
+                                @endif
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-navy/80 text-[11px] tracking-[.12em] text-ivory">{{ mb_strtoupper(\App\Services\Ferramentas\Ferramentas::formato($d['ferramenta'])) }}</span>
+                            </div>
+                            <div class="flex-1 flex flex-col p-6">
+                                <span class="text-[11px] tracking-[.24em] text-cyan">{{ mb_strtoupper($d['nome']) }}</span>
+                                <h3 class="mt-2 font-display text-[26px] leading-[1.12] font-normal text-ivory">{{ $t['titulo'] ?? $d['nome'] }}</h3>
+                                <span class="mt-auto pt-5 text-sm font-semibold text-coral group-hover:underline underline-offset-4">Experimentar grátis →</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
             </div>
         </section>
 
