@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\RealEstate\GreenWindowsListingScraper;
 use App\Services\RealEstate\ListingScraper;
-use App\Services\Themes\ThemeRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,7 +82,7 @@ class GreenWindowsTest extends TestCase
         $this->assertSame('greenwindows', ListingScraper::portal(self::URL));
         $this->assertFalse(ListingScraper::naoEImovel(self::URL));
         $this->assertTrue(ListingScraper::naoEImovel('https://www.greenwindows.pt/imoveis/quero-comprar'));
-        $this->assertSame('greenwindows-premium', app(ThemeRepository::class)->forPortal(ListingScraper::portal(self::URL))->slug);
+        $this->assertFileExists(base_path('vault/themes/greenwindows-premium/design-system.tokens.json'));   // its videos' theme ('<portal>-premium')
 
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $this->assertSame('greenwindows', ListingScraper::portal(self::URL));

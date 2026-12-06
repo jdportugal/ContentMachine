@@ -168,7 +168,7 @@ class ListingScraper
      */
     public static function visivel(string $portal): bool
     {
-        $contas = (array) config("contentmachine.portais_privados.{$portal}", []);
+        $contas = app()->bound('config') ? (array) config("contentmachine.portais_privados.{$portal}", []) : [];
         if ($contas === []) {
             return true;
         }
