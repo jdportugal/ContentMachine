@@ -188,18 +188,19 @@ class FerramentasTest extends TestCase
         $f = $this->video($this->cliente(), FerramentaIa::A_APROVAR);
         $s = app(Ferramentas::class);
 
-        $this->assertFalse($s->alterar($f, 'fim', '   '));   // nothing asked
+        $this->assertFalse($s->alterar($f, 'inicio', '   '));   // nothing asked
         $this->assertFalse($s->alterar($f, 'original', 'x'));   // the customer's photo is never changed
+        $this->assertFalse($s->alterar($f, 'fim', 'x'));        // the drone has no AI end frame
         $this->assertSame(2, config('contentmachine.ferramentas.editar_imagem'));
         foreach (range(1, 2) as $i) {
-            $this->assertTrue($s->alterar($f->refresh(), 'fim', 'mais alto'));
+            $this->assertTrue($s->alterar($f->refresh(), 'inicio', 'mais alto'));
             $s->devolverAlteracao($f->refresh(), 'x');   // failed: given back
             $this->assertSame($i - 1, $f->refresh()->edicoes);
             $this->assertTrue($s->alterar($f->refresh(), 'inicio', 'mais alto'));
             FerramentaIa::whereKey($f->id)->update(['estado' => FerramentaIa::A_APROVAR]);
         }
         $this->assertSame(2, $f->refresh()->edicoes);
-        $this->assertFalse($s->alterar($f, 'fim', 'outra'));
+        $this->assertFalse($s->alterar($f, 'inicio', 'outra'));
     }
 
     public function test_frames_lock_once_approved_and_the_drone_clip_is_kling_3_silent(): void
