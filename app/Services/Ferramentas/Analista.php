@@ -16,8 +16,11 @@ class Analista
 {
     use RunsClaudeCli;
 
-    /** Below this many pixels on the longest side the AI frames come out soft. */
+    /** Below this many pixels on the longest side the AI frames come out soft: said, not counted against the photo. */
     public const LADO_MINIMO = 1200;
+
+    /** Below this the photo really is too small (relaxed 2026-12-06: a 1080 px phone photo made a good drone video). */
+    public const LADO_INSUFICIENTE = 700;
 
     public function __construct(private ImoplantaCustos $custos) {}
 
@@ -36,7 +39,9 @@ class Analista
         $prompt = Realizador::prompts($f)['analise']."\n\n".<<<'TXT'
         Answer with ONLY this JSON, nothing else:
         {"adequada": true|false, "problemas": ["…"], "dica": "…"}
-        - adequada: false only when a problem would clearly hurt the video.
+        - adequada: false only when the video would clearly come out badly (the wrong kind of picture, the subject
+          hidden or cut off, unusable quality). Small imperfections are not a reason: mention them in problemas and
+          keep adequada true. When in doubt, true.
         - problemas: at most 3 short sentences in European Portuguese, for the customer (an estate agent), plain words, no jargon; [] if none.
         - dica: one sentence in European Portuguese saying which photo would work better; "" when adequada is true.
         TXT;
@@ -51,7 +56,7 @@ class Analista
 
         return [
             'estado' => 'feito',
-            'adequada' => (bool) $json['adequada'] && max($w, $h) >= self::LADO_MINIMO,
+            'adequada' => (bool) $json['adequada'] && max($w, $h) >= self::LADO_INSUFICIENTE,
             'problemas' => $problemas,
             'dica' => (string) ($json['dica'] ?? ''),
         ];

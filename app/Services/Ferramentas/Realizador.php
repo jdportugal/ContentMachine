@@ -36,10 +36,12 @@ class Realizador
                 .'draws the house from the air, about 10 metres up, then the drone rises and pulls back to show it in its surroundings. '
                 .'A GOOD start: an exterior photo of a house or building taken from the ground (street, pavement, garden), '
                 .'the building whole or nearly whole in the frame, some sky above the roof, daylight, sharp. '
-                .'PROBLEMS to look for: an interior; a floor plan, drawing or 3D render screenshot of a plan; a photo already '
-                .'taken from the air; a close-up where the house is cut off at the sides or the roof; the house mostly hidden '
-                .'by cars, trees, walls, scaffolding or people; night or very dark; blurry, heavily filtered, a collage, or '
-                .'text and logos over the picture; a very wide panorama; a vertical phone photo where the house is small. '
+                .'Also GOOD: an architect\'s render or 3D visualisation of a house or of a planned development, seen from '
+                .'the street (agents sell off-plan); a screenshot or a vertical phone photo where the house is clearly '
+                .'visible (only suggest cropping it or sending the original). '
+                .'PROBLEMS to look for: an interior; a floor plan or technical drawing; a photo already taken from the air; '
+                .'a close-up where the house is cut off at the sides or the roof; the house mostly hidden by cars, trees, '
+                .'walls, scaffolding or people; night or very dark; blurry; a collage of several photos; a very wide panorama. '
                 .'It works best for a house with some space or garden around it; a house in a continuous row of attached '
                 .'houses on a narrow street is NOT ideal (say so: from the air it is one roof among many).',
             // the start: the house from the air, from the side the photo was taken, centred (the drone pulls back from it)

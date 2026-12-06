@@ -332,19 +332,26 @@ class FerramentasTest extends TestCase
             ->assertSee('Continuar com esta fotografia');
     }
 
-    public function test_a_small_photo_is_never_ideal_and_a_failed_check_blocks_nothing(): void
+    public function test_a_tiny_photo_is_never_ideal_a_smallish_one_is_only_warned_and_a_failed_check_blocks_nothing(): void
     {
         Queue::fake();
         $u = $this->cliente(1);
-        $f = app(Ferramentas::class)->criar($u, 'drone', UploadedFile::fake()->image('pequena.jpg', 800, 500));
+        $f = app(Ferramentas::class)->criar($u, 'drone', UploadedFile::fake()->image('pequena.jpg', 600, 400));
         config(['services.anthropic.key' => 'sk-test']);
         Http::fake(['api.anthropic.com/*' => Http::sequence()   // the first check answers; then the API is down
+            ->push(['content' => [['type' => 'text', 'text' => '{"adequada": true, "problemas": [], "dica": ""}']], 'usage' => ['input_tokens' => 1, 'output_tokens' => 1]])
             ->push(['content' => [['type' => 'text', 'text' => '{"adequada": true, "problemas": [], "dica": ""}']], 'usage' => ['input_tokens' => 1, 'output_tokens' => 1]])
             ->whenEmpty(Http::response('down', 500))]);
 
         app()->call([new \App\Jobs\Ferramentas\AnalisarFotoJob($f->id, $f->original), 'handle']);
         $this->assertTrue($f->refresh()->fotoNaoIdeal());
-        $this->assertStringContainsString('800×500', $f->analise['problemas'][0]);
+        $this->assertStringContainsString('600×400', $f->analise['problemas'][0]);
+
+        // a 1080 px phone photo (the second free drone video, 6 Dec): told, but not "not ideal"
+        $m = app(Ferramentas::class)->criar($u, 'drone', UploadedFile::fake()->image('telemovel.jpg', 1080, 784));
+        app()->call([new \App\Jobs\Ferramentas\AnalisarFotoJob($m->id, $m->original), 'handle']);
+        $this->assertFalse($m->refresh()->fotoNaoIdeal());
+        $this->assertStringContainsString('1080×784', $m->analise['problemas'][0]);
 
         $g = $this->video($u);
         app()->call([new \App\Jobs\Ferramentas\AnalisarFotoJob($g->id, $g->original), 'handle']);
