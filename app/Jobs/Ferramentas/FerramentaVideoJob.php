@@ -35,6 +35,8 @@ class FerramentaVideoJob implements ShouldQueue
             // the free one: its watermarked copy, made before it shows as ready (tried twice; without it the clean one shows)
             $marca = $f->gratis ? ($marcas->video($f, $video) ?? $marcas->video($f, $video)) : null;
             $f->update(['video' => $video, 'marca' => $marca, 'estado' => FerramentaIa::PRONTO, 'erro' => null]);
+            // Kling takes minutes and they often leave the page: tell them it's ready (never throws).
+            app(\App\Services\Ferramentas\AvisoIaPronto::class)->enviar($f, $this->refazer);
         } catch (\Throwable $e) {
             Ferramentas::registarFalha($this->refazer ? 'nova versão do vídeo' : 'vídeo', $f, $e);
             $ferramentas->devolverVideo($f, $this->refazer, 'Não conseguimos criar o vídeo. Não foi descontado; pode tentar de novo.');

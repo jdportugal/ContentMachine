@@ -221,6 +221,15 @@ class FerramentasTest extends TestCase
         Http::assertSent(fn (HttpRequest $r) => str_contains($r->url(), 'createTask') && $r['model'] === 'kling-3.0/video'
             && count($r['input']['image_urls']) === 2 && $r['input']['duration'] === '10' && $r['input']['sound'] === false && $r['input']['mode'] === 'pro');
         $this->assertSame([['video', 1.01]], $this->custos($f));
+
+        // They usually left the page while Kling worked: an email with a sign-in button straight to the video.
+        $emails = iterator_to_array(app('mailer')->getSymfonyTransport()->messages());
+        $this->assertCount(1, $emails);
+        $m = $emails[0]->getOriginalMessage();
+        $this->assertSame($f->user->email, $m->getTo()[0]->getAddress());
+        $this->assertSame('O seu vídeo está pronto', $m->getSubject());
+        $this->assertStringContainsString('Ver o meu vídeo', $m->getHtmlBody());
+        $this->assertStringContainsString(urlencode('/ferramentas/'.$f->id), $m->getHtmlBody());
     }
 
     public function test_one_new_version_of_the_clip_and_a_failed_one_keeps_the_video(): void
@@ -236,6 +245,7 @@ class FerramentasTest extends TestCase
         $f->refresh();
         $this->assertSame([FerramentaIa::PRONTO, 'antigo.mp4', 0], [$f->estado, $f->video, $f->refeitos]);
         Http::assertSentCount(2 + 2 * 2);   // 2 uploads, then 2 Kling attempts (submit + poll), not 4
+        $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages());   // nothing is ready: no "pronto" email
 
         $this->assertSame(1, config('contentmachine.ferramentas.refazer_video'));
         $this->assertTrue(app(Ferramentas::class)->refazer($f, ''));
