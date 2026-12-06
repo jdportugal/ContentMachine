@@ -22,6 +22,7 @@ class ListingScraper
         'predimed' => PredimedListingScraper::class,
         'bussolahaus' => BussolaHausListingScraper::class,
         'mybesthouses' => MyBestHousesListingScraper::class,
+        'greenwindows' => GreenWindowsListingScraper::class,
         'demo' => DemoListingScraper::class,
     ];
 
@@ -62,6 +63,9 @@ class ListingScraper
         }
         if ($portal === 'mybesthouses') {
             return ! MyBestHousesListingScraper::eImovel($url);
+        }
+        if ($portal === 'greenwindows') {
+            return ! GreenWindowsListingScraper::eImovel($url);
         }
         // Agent and agency pages, on any portal.
         if (preg_match('#/(agente|agentes|agent|agents|consultor|consultora|consultores|real-estate-agent|agente-imobiliario|officer|agencia|agencias|agency)(/|$)#', $path)) {
@@ -149,11 +153,37 @@ class ListingScraper
     {
         foreach (self::PORTAIS as $portal => $scraper) {
             if ($scraper::supports($url)) {
-                return $portal;
+                return self::visivel($portal) ? $portal : null;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Whether this request may use the portal. Portals in config contentmachine.portais_privados
+     * are seen only by those accounts (and admins): to everyone else a link from one is "not a
+     * site we read", and they are not in NOMES or MENSAGEM. Jobs and commands (no request) read
+     * them for whoever started the video.
+     */
+    public static function visivel(string $portal): bool
+    {
+        $contas = (array) config("contentmachine.portais_privados.{$portal}", []);
+        if ($contas === []) {
+            return true;
+        }
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            return true;   // a queued job or a command: the account was checked when the link was pasted
+        }
+        $user = auth()->user();
+        if ($user === null) {
+            return false;
+        }
+        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
+            return true;
+        }
+
+        return in_array(hash('sha256', strtolower(trim((string) $user->email))), $contas, true);
     }
 
     /** @return array See RemaxListingScraper::scrape(). */

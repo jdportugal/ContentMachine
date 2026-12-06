@@ -182,7 +182,7 @@ class ImportListingJob implements ShouldQueue
             $logo = match (true) {
                 $ownLogo && $this->disk()->exists($ownLogo) => $this->store($this->disk()->get($ownLogo), 'logo', trim("Logótipo {$agency}")),
                 (bool) $projectLogo => $this->store((string) file_get_contents($projectLogo), 'logo', "Logótipo da {$agency}."),
-                default => $this->logo($logos, $agency),
+                default => $this->logo($logos, $agency, $listing['logo'] ?? null),
             };
             if ($logo) {
                 $images[] = $logo;
@@ -423,10 +423,11 @@ class ImportListingJob implements ShouldQueue
     /**
      * The agency logo: a per-office cache (clips/logos, shared by every project),
      * else the logo of an earlier clip for the same agency in any project, else
-     * Google Images with Claude picking. The cached file is copied per clip:
-     * editing a clip deletes the files it drops.
+     * Google Images with Claude picking. A scraper that knows its agency's logo
+     * (`logo` in the listing: a URL) skips the search. The cached file is copied per
+     * clip: editing a clip deletes the files it drops.
      */
-    private function logo(AgencyLogoFinder $logos, string $agency): ?array
+    private function logo(AgencyLogoFinder $logos, string $agency, ?string $logoUrl = null): ?array
     {
         if ($agency === '') {
             return null;
@@ -435,7 +436,15 @@ class ImportListingJob implements ShouldQueue
         $cached = collect(['png', 'jpg', 'webp', 'gif'])->map(fn ($e) => "{$cacheBase}.{$e}")->first(fn ($f) => $this->disk()->exists($f));
 
         if ($cached === null) {
-            $bytes = ($past = $this->logoFromPastClips($agency)) ? $this->disk()->get($past) : $logos->find($agency);
+            $bytes = null;
+            if ($logoUrl) {
+                try {
+                    $bytes = \Illuminate\Support\Facades\Http::timeout(20)->get($logoUrl)->throw()->body();
+                } catch (\Throwable) {
+                    $bytes = null;
+                }
+            }
+            $bytes = $bytes ?: (($past = $this->logoFromPastClips($agency)) ? $this->disk()->get($past) : $logos->find($agency));
             $info = $bytes ? @getimagesizefromstring($bytes) : false;
             if (! is_array($info)) {
                 return null;

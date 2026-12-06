@@ -2,6 +2,14 @@
 
 return [
 
+    /*
+     * Listing sites only some accounts see (ListingScraper::visivel): portal key => the
+     * accounts' emails as sha256 of the lower-cased address (the repo is public).
+     */
+    'portais_privados' => [
+        'greenwindows' => ['0a84e692659d72c50ff48c68751a52606d5ed0872a08daf7014e8dd5cc096dff'],
+    ],
+
     // Meta Pixel ID for the public site (empty = no pixel). Set META_PIXEL_ID.
     'meta_pixel' => env('META_PIXEL_ID', ''),
     // Server-side Meta events (Conversions API): the token from Events Manager. Empty = off.
