@@ -33,17 +33,16 @@ class Realizador
     public const PROMPTS = [
         'drone' => [
             'analise' => 'You check a real-estate photo before it is turned into an AI drone video: from this photo the AI '
-                .'draws the house from the air, about 10 metres up, then the drone circles around it. '
+                .'draws the house from the air, about 10 metres up, then the drone rises and pulls back to show it in its surroundings. '
                 .'A GOOD start: an exterior photo of a house or building taken from the ground (street, pavement, garden), '
                 .'the building whole or nearly whole in the frame, some sky above the roof, daylight, sharp. '
                 .'PROBLEMS to look for: an interior; a floor plan, drawing or 3D render screenshot of a plan; a photo already '
                 .'taken from the air; a close-up where the house is cut off at the sides or the roof; the house mostly hidden '
                 .'by cars, trees, walls, scaffolding or people; night or very dark; blurry, heavily filtered, a collage, or '
                 .'text and logos over the picture; a very wide panorama; a vertical phone photo where the house is small. '
-                .'Because the drone circles the house, it works best for a detached or end-of-row house with some space or '
-                .'garden around it; a house in a continuous row of attached houses on a narrow street is NOT ideal (say so: '
-                .'the drone can only show the front and the roofs).',
-            // the start: the house from the air, from the side the photo was taken, centred (the orbit turns around it)
+                .'It works best for a house with some space or garden around it; a house in a continuous row of attached '
+                .'houses on a narrow street is NOT ideal (say so: from the air it is one roof among many).',
+            // the start: the house from the air, from the side the photo was taken, centred (the drone pulls back from it)
             'inicio' => 'Using this photo as the reference, show the same house as an aerial photograph taken by a drone '
                 .'about 10 metres up, on the same side of the house as the original camera and facing it, gently tilted down '
                 .'(about 30 degrees), with the main house of the photo in the centre of the frame and a little of its plot '
@@ -53,21 +52,15 @@ class Realizador
                 .'yard behind walls) is simple, tidy and consistent with the photo. Preserve the same time of day, light '
                 .'direction, shadows and weather. A clean, photoreal real-estate drone photograph, with the picture free of '
                 .'text, logos and watermarks.',
-            // the end: the same drone view after orbiting ~45° around the house
-            'fim' => 'The first image is a drone photograph of a house; the second is the original ground photo of it, for '
-                .'reference. Show the same house from the same drone height, distance and downward tilt, with the drone moved '
-                .'about 45 degrees around the house to the right (counter-clockwise seen from above), still pointing at the '
-                .'house so it stays in the centre of the frame. The house is exactly the same building: the same facade, '
-                .'windows, doors, roof shape, colours, materials and proportions, now seen a little more from its side, so '
-                .'more of its side wall and of the plot beside it shows. The street, neighbouring buildings, trees and parked '
-                .'cars are the same ones, shifted as the new angle requires. The sun is in the same place in the sky, so the '
-                .'shadows fall the same way on the ground. A clean, photoreal real-estate drone photograph, with the picture '
-                .'free of text, logos and watermarks.',
-            'video' => 'Slow drone orbit around the house: the camera circles smoothly to the right at a constant height, '
-                .'always pointing at the house so it stays in the centre, from the view of the first frame to the view of the '
-                .'last frame, easing to rest. One continuous, slow, steady arc with no cuts. The house and every building '
-                .'stay solid and identical, with straight rooflines and unchanged facades; parked cars, trees and the street '
-                .'stay still; the same daylight from start to end.',
+            // The move from the aerial start alone (user, 2026-12-06: the orbit to an AI end frame barely moved, the end
+            // frame came out almost the same view; of three tests on a real customer's house, rising and pulling back
+            // from the start frame was the one that read as a drone and kept the house true). No end frame.
+            'so_inicio' => true,
+            'video' => 'Drone reveal shot: the drone rises slowly and flies backwards and up at the same time, the camera '
+                .'tilting down a little to keep the house in the centre; the whole roof and plot come into view, then the '
+                .'village or neighbourhood, the fields and the hills around it, as the house gets smaller in the frame. One '
+                .'smooth continuous move, easing to rest. The house keeps exactly its shape; parked cars and trees stay '
+                .'still; the same daylight.',
             'som' => null,   // silent (the user's call, 2026-11-26): also the cheaper Kling price
         ],
         // The cleanup: a photo tool, no video (user, 2026-11-26): the same view tidied (the AI's frame, approved) is
@@ -691,7 +684,7 @@ class Realizador
         $som = ($p['som'] ?? null) !== null;
         $pedido = ($nota ? ' The client also asks: '.$nota.'.' : '').($p['som'] ?? '');
         $inicio = $this->kie->upload($disk->get($f->inicio), 'inicio.png');
-        $fim = $this->kie->upload($disk->get($f->fim), 'fim.png');
+        $fim = ! empty($p['so_inicio']) ? null : $this->kie->upload($disk->get($f->fim), 'fim.png');   // the drone: the move from its start alone
         if (empty($p['etapas'])) {
             $video = isset($p['sentidos']) ? sprintf($p['video'], $p['sentidos'][$f->direcao()]) : $p['video'];
 
@@ -768,7 +761,7 @@ class Realizador
     }
 
     /** One Kling clip between two kie URLs, tried TENTATIVAS_VIDEO times. Returns its URL. */
-    private function clip(string $prompt, string $inicio, string $fim, int $segundos, bool $som): string
+    private function clip(string $prompt, string $inicio, ?string $fim, int $segundos, bool $som): string
     {
         $erro = null;
         for ($i = 1; $i <= self::TENTATIVAS_VIDEO; $i++) {

@@ -25,7 +25,7 @@ class Ferramentas
             'drone' => [
                 'nome' => 'Vista drone', 'linha' => 'A casa vista do ar, com um movimento lento de drone.',
                 'texto' => 'A partir de uma fotografia da casa, a IA mostra-a vista do ar, com um movimento lento de drone sobre o telhado, o terreno e a envolvente.',
-                'envio' => 'Fotografia da fachada ou do exterior', 'inicio' => 'Vista aérea', 'fim' => 'Depois de rodar', 'ai' => ['inicio', 'fim'], 'segundos' => 10, 'creditos' => 2,
+                'envio' => 'Fotografia da fachada ou do exterior', 'inicio' => 'Vista aérea', 'fim' => null, 'ai' => ['inicio'], 'segundos' => 10, 'creditos' => 2,
                 'exemplo' => 'Ex.: um pouco mais alto, mostrar também o quintal',
             ],
             'lateral' => [

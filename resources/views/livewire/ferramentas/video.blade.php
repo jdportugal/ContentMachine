@@ -195,7 +195,7 @@
         <div wire:poll.3s class="mt-6 rounded-2xl bg-white border border-[#E4E1DA] p-7 text-navy">As imagens estão feitas. A criar o vídeo…</div>
     @elseif ($estado === 'a_aprovar')
         <div class="mt-6 grid gap-5 md:grid-cols-2 items-start">
-            @foreach (['inicio' => 'Início · '.$tipo['inicio'], 'fim' => 'Fim · '.$tipo['fim']] as $qual => $rotulo)
+            @foreach (array_filter(['inicio' => 'Início · '.$tipo['inicio'], 'fim' => $tipo['fim'] ? 'Fim · '.$tipo['fim'] : null]) as $qual => $rotulo)
                 @php $ia = in_array($qual, $quadrosIa, true); $versoes = $v->versoes[$qual] ?? []; @endphp
                 <figure class="rounded-2xl overflow-hidden bg-white border border-[#E4E1DA]">
                     <figcaption class="flex items-center justify-between px-4 py-3 text-sm">
@@ -292,7 +292,9 @@
         <div class="mt-4 flex flex-wrap gap-3">
             <a href="{{ $ficheiro('video', ['baixar' => 1]) }}" class="inline-flex items-center {{ $botao }}">Descarregar vídeo</a>
             <a href="{{ $ficheiro('inicio', ['baixar' => 1]) }}" class="inline-flex items-center {{ $secundario }}">Imagem de início</a>
-            <a href="{{ $ficheiro('fim', ['baixar' => 1]) }}" class="inline-flex items-center {{ $secundario }}">Imagem de fim</a>
+            @if ($tipo['fim'])
+                <a href="{{ $ficheiro('fim', ['baixar' => 1]) }}" class="inline-flex items-center {{ $secundario }}">Imagem de fim</a>
+            @endif
         </div>
         @if ($v->gratis)
             <p class="mt-6 text-sm text-[#6B7385]">O vídeo grátis não inclui novas versões. Para outro resultado, <a href="{{ route('ferramentas') }}" class="underline">faça um vídeo novo</a>.</p>

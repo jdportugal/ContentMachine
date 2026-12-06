@@ -140,7 +140,7 @@ class FerramentasTest extends TestCase
         $this->assertSame([2560, 1920, IMAGETYPE_JPEG], [$w, $h, $tipo]);
     }
 
-    public function test_drone_makes_both_frames_the_end_from_the_start_and_each_is_cut_to_the_photo(): void
+    public function test_the_drone_makes_only_its_aerial_start_cut_to_the_photo(): void
     {
         $this->kie();
         $u = $this->cliente(1);
@@ -152,17 +152,15 @@ class FerramentasTest extends TestCase
 
         $f->refresh();
         $this->assertSame(FerramentaIa::A_APROVAR, $f->estado);
-        $this->assertNotSame($f->original, $f->inicio);   // both frames are the AI's: the aerial view, then after orbiting
-        $this->assertSame(['inicio' => [$f->inicio], 'fim' => [$f->fim]], $f->versoes);
-        foreach ([$f->inicio, $f->fim] as $quadro) {   // cut to the photo's exact size, so Kling's two frames match
-            $this->assertSame([1600, 1000], array_slice(getimagesizefromstring(Storage::disk('local')->get($quadro)), 0, 2));
-        }
+        $this->assertNotSame($f->original, $f->inicio);   // the AI's aerial view; the drone rises and pulls back from it
+        $this->assertSame($f->original, $f->fim);          // no end frame (2026-12-06: an AI end frame barely moved the camera)
+        $this->assertSame(['inicio' => [$f->inicio]], $f->versoes);
+        $this->assertSame([1600, 1000], array_slice(getimagesizefromstring(Storage::disk('local')->get($f->inicio)), 0, 2));
         $pedidos = collect(Http::recorded())->map(fn ($r) => $r[0])->filter(fn ($r) => str_contains($r->url(), 'createTask'))->values();
-        $this->assertCount(2, $pedidos);
-        $this->assertTrue($pedidos->every(fn ($r) => $r['model'] === 'nano-banana-pro' && $r['input']['resolution'] === '2K'));
-        $this->assertCount(1, $pedidos[0]['input']['image_input']);   // the start: from the photo
-        $this->assertCount(2, $pedidos[1]['input']['image_input']);   // the end: from the start, and the photo
-        $this->assertSame([['frames', 0.09], ['frames', 0.09]], $this->custos($f));
+        $this->assertCount(1, $pedidos);
+        $this->assertSame(['nano-banana-pro', '2K'], [$pedidos[0]['model'], $pedidos[0]['input']['resolution']]);
+        $this->assertCount(1, $pedidos[0]['input']['image_input']);   // from the photo
+        $this->assertSame([['frames', 0.09]], $this->custos($f));
     }
 
     public function test_failed_first_frames_refund_once_and_go_back_to_draft(): void
@@ -219,7 +217,7 @@ class FerramentasTest extends TestCase
         $this->assertSame(FerramentaIa::PRONTO, $f->estado);
         $this->assertStringContainsString('ftyp', Storage::disk('local')->get($f->video));
         Http::assertSent(fn (HttpRequest $r) => str_contains($r->url(), 'createTask') && $r['model'] === 'kling-3.0/video'
-            && count($r['input']['image_urls']) === 2 && $r['input']['duration'] === '10' && $r['input']['sound'] === false && $r['input']['mode'] === 'pro');
+            && count($r['input']['image_urls']) === 1 && str_contains($r['input']['prompt'], 'rises') && $r['input']['duration'] === '10' && $r['input']['sound'] === false && $r['input']['mode'] === 'pro');
         $this->assertSame([['video', 1.01]], $this->custos($f));
 
         // They usually left the page while Kling worked: an email with a sign-in button straight to the video.
@@ -244,7 +242,7 @@ class FerramentasTest extends TestCase
         app()->call([new FerramentaVideoJob($f->id, true), 'handle']);
         $f->refresh();
         $this->assertSame([FerramentaIa::PRONTO, 'antigo.mp4', 0], [$f->estado, $f->video, $f->refeitos]);
-        Http::assertSentCount(2 + 2 * 2);   // 2 uploads, then 2 Kling attempts (submit + poll), not 4
+        Http::assertSentCount(1 + 2 * 2);   // 1 upload (the drone has no end frame), then 2 Kling attempts (submit + poll), not 4
         $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages());   // nothing is ready: no "pronto" email
 
         $this->assertSame(1, config('contentmachine.ferramentas.refazer_video'));
