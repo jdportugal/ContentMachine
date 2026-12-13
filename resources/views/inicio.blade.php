@@ -265,6 +265,7 @@
             <nav aria-label="Empresa" class="flex-[1_1_160px] flex flex-col gap-3 text-sm">
                 <span class="text-xs tracking-[.24em] text-ivory">EMPRESA</span>
                 <a href="mailto:{{ config('mail.from.address') }}" class="text-[#AEB5C1] hover:text-ivory">Contactos</a>
+                <a href="{{ route('viseu') }}" class="text-[#AEB5C1] hover:text-ivory">Fotografia e vídeo em Viseu</a>
                 <a href="{{ route('termos') }}" class="text-[#AEB5C1] hover:text-ivory">Termos e condições</a>
                 <a href="{{ route('privacidade') }}" class="text-[#AEB5C1] hover:text-ivory">Política de privacidade</a>
                 <a href="#" data-cookies class="text-[#AEB5C1] hover:text-ivory">Preferências de cookies</a>
