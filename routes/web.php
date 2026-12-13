@@ -131,6 +131,7 @@ Route::get('/sitemap.xml', function (\App\Services\Guias\Guias $guias) {
     foreach (array_keys(DemoListingScraper::listings()) as $demo) {
         $urls[] = ['loc' => route('demo', $demo), 'lastmod' => null];
     }
+    $urls[] = ['loc' => route('viseu'), 'lastmod' => null];
     $urls[] = ['loc' => route('termos'), 'lastmod' => null];
     $urls[] = ['loc' => route('privacidade'), 'lastmod' => null];
 
@@ -273,6 +274,9 @@ Route::match(['get', 'post'], '/emails/cancelar/{lead}', function (int $lead) {
 Route::view('/da-planta-ao-video', 'imoplanta.landing')->name('plantas.sobre');
 // Ferramentas IA's landing page: each tool with its example clip (public/exemplos-ia).
 Route::view('/ferramentas-ia', 'ferramentas.landing')->name('ferramentas.sobre');
+
+// On-site photography, video and drone in Viseu and its district: a local service, with its own prices.
+Route::view('/viseu', 'viseu')->name('viseu');
 
 // One page per AI video type, for its ads (user, 2026-12-05): the first one free for someone not yet registered.
 Route::get('/ia/{demo}', fn (string $demo) => view('ferramentas.pagina', ['demo' => $demo]))
