@@ -10,11 +10,11 @@ class ViseuTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_page_shows_the_packages_with_iva_included_and_the_first_session_offer(): void
+    public function test_the_page_shows_the_packages_with_iva_included_and_no_first_session_discount(): void
     {
         $this->get('/viseu')->assertOk()
             ->assertSee('Fotografamos e filmamos')->assertSee('imóveis em Viseu')
-            ->assertSee('Primeira sessão com 50% de desconto')
+            ->assertDontSee('50% de desconto')
             ->assertSee('75 €')->assertSee('135 €')->assertSee('185 €')->assertSee('235 €')
             ->assertSee('Todos os preços incluem IVA')->assertDontSee('+ IVA')
             ->assertSee('Reel para redes sociais')
@@ -27,7 +27,7 @@ class ViseuTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.url('/viseu').'">', false)
             ->assertSee('href="tel:+351961580861"', false)
             ->getContent();
-        $this->assertSame(7, substr_count($html, 'href="https://wa.me/351961580861?text='), 'the banner, the header, the hero, the three packages and the closing button');
+        $this->assertSame(6, substr_count($html, 'href="https://wa.me/351961580861?text='), 'the header, the hero, the three packages and the closing button');
         $this->assertStringNotContainsString('data-wa', $html);
 
         $this->get('/')->assertOk()->assertSee('href="'.route('viseu').'"', false);

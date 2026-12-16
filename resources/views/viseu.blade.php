@@ -48,12 +48,7 @@
   .viseu .btn-sm { padding: 10px 18px; font-size: 13px; }
   .viseu .btn:focus-visible, .viseu a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
-  /* Faixa de promoção, sempre visível */
-  .viseu .promo { position: sticky; top: 0; z-index: 50; background: var(--coral); color: var(--navy); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; padding: 10px 16px; font-size: 14px; font-weight: 400; text-align: center; line-height: 1.35; box-shadow: 0 2px 14px rgba(0, 0, 0, .25); }
-  .viseu .promo strong { font-weight: 600; }
-  .viseu .promo a { font-weight: 600; white-space: nowrap; text-underline-offset: 3px; }
   .viseu section[id] { scroll-margin-top: 56px; }
-  @media (max-width: 600px) { .viseu .promo { font-size: 13px; padding: 9px 12px; } .viseu .promo .more { display: none; } }
 
   /* Cabeçalho */
   .viseu header { padding: 20px 0; }
@@ -159,11 +154,6 @@
 @endverbatim
 </style>
 <div class="viseu">
-
-    <div class="promo" role="note">
-      <span><strong>Primeira sessão com 50% de desconto</strong><span class="more"> em qualquer pacote.</span></span>
-      <a href="{{ $wa('Olá! Queria marcar a minha primeira sessão com 50% de desconto.') }}" target="_blank" rel="noopener">Marcar agora →</a>
-    </div>
 
     <header>
       <div class="wrap">
@@ -285,7 +275,7 @@
             </div>
           </div>
 
-          <p class="fine">O desconto de 50% aplica-se à primeira sessão de cada cliente. Todos os preços incluem IVA à taxa legal. Emitimos fatura com NIF. Apartamento: T0 a T3. Moradia: T4 ou superior e todas as moradias. O drone depende das condições meteorológicas e das zonas de voo autorizadas. Os limites de terreno são aproximados, desenhados a partir da informação do cliente, e servem apenas de ilustração. As imagens feitas com IA são sempre identificadas como ilustrativas.</p>
+          <p class="fine">Todos os preços incluem IVA à taxa legal. Emitimos fatura com NIF. Apartamento: T0 a T3. Moradia: T4 ou superior e todas as moradias. O drone depende das condições meteorológicas e das zonas de voo autorizadas. Os limites de terreno são aproximados, desenhados a partir da informação do cliente, e servem apenas de ilustração. As imagens feitas com IA são sempre identificadas como ilustrativas.</p>
         </div>
       </section>
 
