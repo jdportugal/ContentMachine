@@ -19,7 +19,7 @@
 <tr><td style="font-size:13px;letter-spacing:.2em;color:#0E7C93;font-weight:bold">TIRE A MARCA D’ÁGUA</td></tr>
 <tr><td style="padding-top:8px;font-size:16px;line-height:1.6">Este vídeo leva a marca d’água Imocena. Sem ela, fica pronto na hora, no mesmo link (IVA incluído).</td></tr>
 @if ($oferta)
-<tr><td style="padding-top:16px"><a href="{{ $oferta }}" style="display:inline-block;background:#F2665A;color:#0E1626;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Só este vídeo, sem marca d’água · 10 € →</a></td></tr>
+<tr><td style="padding-top:16px"><a href="{{ $oferta }}" style="display:inline-block;background:#F2665A;color:#0E1626;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:999px">Só este vídeo, sem marca d’água · 15 € →</a></td></tr>
 @endif
 @if ($pack)
 <tr><td style="padding-top:14px;font-size:14px;line-height:1.6">Ou o <a href="{{ $pack }}" style="color:#0E7C93;font-weight:bold">Pack 10 · 100 €</a>: este vídeo sem marca d’água + 9 para os próximos imóveis (10 € por vídeo, válidos 12 meses).</td></tr>

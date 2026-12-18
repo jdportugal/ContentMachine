@@ -41,7 +41,7 @@ Na KW, a marca pessoal do consultor tem um peso grande. Um vídeo de cada imóve
 
 | Plano | Preço |
 | --- | --- |
-| Primeiro vídeo | Grátis, com marca d'água (versão limpa: 10 €) |
+| Primeiro vídeo | Grátis, com marca d'água (versão limpa: 15 €) |
 | Vídeo avulso | 20 € |
 | Pack 10 | 100 € (10 € por vídeo), válido 12 meses |
 | Pack 20 | 175 € (8,75 € por vídeo), válido 12 meses |

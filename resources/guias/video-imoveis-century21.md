@@ -41,7 +41,7 @@ Na Century 21, cada agência tem a sua equipa e as suas redes. O vídeo pode ser
 
 | Plano | Preço |
 | --- | --- |
-| Primeiro vídeo | Grátis, com marca d'água (versão limpa: 10 €) |
+| Primeiro vídeo | Grátis, com marca d'água (versão limpa: 15 €) |
 | Vídeo avulso | 20 € |
 | Pack 10 | 100 € (10 € por vídeo), válido 12 meses |
 | Pack 20 | 175 € (8,75 € por vídeo), válido 12 meses |
