@@ -21,7 +21,7 @@ $musicas = ['preco' => 'real-estate-2.mp3', 'minutos' => 'real-estate-4.mp3', 's
 $cta = ['Experimente: o primeiro vídeo é grátis, em imocena ponto com.', 'Experimente: o primeiro vídeo é grátis, em imocena.com'];
 $guioes = [
     'preco' => [
-        ['É consultor imobiliário? Um vídeo profissional do seu imóvel, por dez euros.', 'É consultor imobiliário? Um vídeo profissional do seu imóvel, por 10 €.'],
+        ['É consultor imobiliário? Um vídeo profissional do seu imóvel, por quinze euros.', 'É consultor imobiliário? Um vídeo profissional do seu imóvel, por 15 €.'],
         ['Um videógrafo cobra centenas de euros, e ainda espera dias pelo vídeo.', null],
         ['Na Imocena, basta colar o link do anúncio. Nós fazemos o vídeo.', null],
         ['Com narração profissional, as fotos em movimento e o seu contacto no fim.', null],
@@ -114,7 +114,7 @@ if ($redes === ['black-friday']) {
         $r = $redesConhecidas[$chave] ?? exit("Rede desconhecida: $chave (".implode(', ', array_keys($redesConhecidas)).")\n");
         $pergunta = 'É consultor da '.$r['nome'].'?';
         $linhas = $guioes['preco'];
-        $linhas[0] = ["É consultor da {$r['falado']}? Um vídeo profissional do seu imóvel, por dez euros.", "$pergunta Um vídeo profissional do seu imóvel, por 10 €."];
+        $linhas[0] = ["É consultor da {$r['falado']}? Um vídeo profissional do seu imóvel, por quinze euros.", "$pergunta Um vídeo profissional do seu imóvel, por 15 €."];
         $linhas[3] = ["Com a imagem da {$r['falado']}, narração profissional e o seu contacto no fim.", "Com a imagem da {$r['nome']}, narração profissional e o seu contacto no fim."];
         $reel = is_file("$saida/reel-$chave.mp4") ? "reel-$chave.mp4" : 'reel.mp4';
         $fazer("preco-$chave", 'preco', $linhas, ['nome' => $r['nome'], 'pergunta' => $pergunta, 'link' => $r['link'], 'cor' => $r['cor']], $reel);
