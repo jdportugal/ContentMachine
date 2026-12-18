@@ -586,11 +586,11 @@ return [
         'links' => [
             'avulso' => env('STRIPE_LINK_AVULSO', ''),
             // Launch offer: the clean version of the agent's first (free) video for 15 € (metadata videos=1, plano=primeiro; 10 € until 2026-12-18).
-            'primeiro' => env('STRIPE_LINK_PRIMEIRO', 'https://buy.stripe.com/fZueVc1Qh7BEdZZ7TJcfK0b'),
+            'primeiro' => env('STRIPE_LINK_PRIMEIRO', 'https://buy.stripe.com/aFa14mbqRbRUbRRde3cfK0m'),
             // The clean version of a free video: the single video's price (20 €, metadata videos=1). Paid with
             // the free video's lead as client_reference_id, so that video is the one delivered clean.
             // This free video, clean: 15 € (user, 2026-12-18; 10 € from 2026-12-01).
-            'limpo' => env('STRIPE_LINK_LIMPO', env('STRIPE_LINK_PRIMEIRO', 'https://buy.stripe.com/fZueVc1Qh7BEdZZ7TJcfK0b')),
+            'limpo' => env('STRIPE_LINK_LIMPO', env('STRIPE_LINK_PRIMEIRO', 'https://buy.stripe.com/aFa14mbqRbRUbRRde3cfK0m')),
             // 5 videos (metadata videos=5), offered with the free video next to the 10-pack.
             'pack5' => env('STRIPE_LINK_PACK5', ''),
             'pack10' => env('STRIPE_LINK_PACK10', ''),
