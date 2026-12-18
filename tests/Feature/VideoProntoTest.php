@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** The video-ready email and card: this video clean for 10 €, or the Pack 10 (this video clean + 9). */
+/** The video-ready email and card: this video clean for 15 €, or the Pack 10 (this video clean + 9). */
 class VideoProntoTest extends TestCase
 {
     use RefreshDatabase;
@@ -65,8 +65,8 @@ class VideoProntoTest extends TestCase
         $this->assertStringContainsString('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, $html);
         $this->assertStringContainsString('https://buy.stripe.com/pack10?client_reference_id=lead-'.$lead->id, $html);
         $this->assertStringNotContainsString('pack5', $html);
-        $this->assertStringContainsString('Só este vídeo, sem marca d’água · 10 €', $html);
-        $this->assertStringNotContainsString('10 €</strong>', $html);
+        $this->assertStringContainsString('Só este vídeo, sem marca d’água · 15 €', $html);
+        $this->assertStringNotContainsString('15 €</strong>', $html);
         $this->assertStringNotContainsString('convite=', $html);
         $this->assertStringNotContainsString('Ou grátis', $html);
         $this->assertNotNull(DB::table('leads')->find($lead->id)->aviso_pronto_em);
@@ -81,7 +81,7 @@ class VideoProntoTest extends TestCase
         session(['lead_id' => $lead->id]);
         Livewire::test(Landing::class)
             ->assertSee('Gostou? Tire a marca d’água.')
-            ->assertSeeInOrder(['SÓ ESTE VÍDEO', '10 €', 'Quero só este · 10 €', 'PACK 10 · MAIS ESCOLHIDO', '100 €', 'Quero o pack de 10'])
+            ->assertSeeInOrder(['SÓ ESTE VÍDEO', '15 €', 'Quero só este · 15 €', 'PACK 10 · MAIS ESCOLHIDO', '100 €', 'Quero o pack de 10'])
             ->assertDontSee('PACK 5')->assertDontSee('−50%')
             ->assertSee('https://buy.stripe.com/pack10?client_reference_id=lead-'.$lead->id, false)
             ->assertSee('https://buy.stripe.com/limpo?client_reference_id=lead-'.$lead->id, false)

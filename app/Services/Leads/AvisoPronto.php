@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\URL;
 /**
  * "O vídeo do seu imóvel está pronto": one email per free video, to the address the agent left
  * on the form (email_video) or, failing that, the one they gave for alerts (email). It brings
- * them back if they left the page: the video, the launch offer (clean version for 10 €), the
+ * them back if they left the page: the video, the launch offer (clean version for 15 €), the
  * pack, and their invite link. Sent once (aviso_pronto_em); never for a failed video.
  */
 class AvisoPronto

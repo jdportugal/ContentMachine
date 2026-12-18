@@ -78,7 +78,7 @@ class VideoGratisTest extends TestCase
         // The ready screen says the same, with no payment.
         session(['lead_id' => $lead->id]);
         Livewire::test(Landing::class)->assertSee('Confirme o seu email e fica sem marca d’água.')->assertSee('ana@exemplo.pt')
-            ->assertDontSee('Quero só este · 10 €')->call('reenviarGratis')->assertSee('Email enviado outra vez');
+            ->assertDontSee('Quero só este · 15 €')->call('reenviarGratis')->assertSee('Email enviado outra vez');
         $this->assertCount(2, $this->mensagens());
 
         $this->get(html_entity_decode($m[1]))->assertRedirect(route('video'));

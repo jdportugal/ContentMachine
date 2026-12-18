@@ -51,7 +51,7 @@ Há várias ferramentas internacionais de vídeo com IA para imobiliário. As qu
 2. Copie o link e cole-o em [imocena.com](/).
 3. Em poucos minutos tem o vídeo na página, pronto a descarregar.
 
-O primeiro vídeo é grátis, com marca d'água. A versão limpa desse vídeo custa 10 €. Quer ver antes? Veja [um anúncio de exemplo e o vídeo que fizemos dele](/demo/moradia-lajeosa).
+O primeiro vídeo é grátis, com marca d'água. A versão limpa desse vídeo custa 15 €. Quer ver antes? Veja [um anúncio de exemplo e o vídeo que fizemos dele](/demo/moradia-lajeosa).
 
 ## Perguntas frequentes
 

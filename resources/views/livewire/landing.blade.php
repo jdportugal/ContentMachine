@@ -40,7 +40,7 @@
     ];
 
     $faq = [
-        ['O primeiro vídeo é mesmo grátis?', 'Sim. Não pedimos cartão de crédito. O vídeo grátis leva a marca d’água Imocena; a versão limpa desse vídeo custa 10 €, ou vem incluída num pack (a partir de 8,75 € por vídeo). Os seguintes: 20 € cada, ou a partir de 8,75 € com um pack.'],
+        ['O primeiro vídeo é mesmo grátis?', 'Sim. Não pedimos cartão de crédito. O vídeo grátis leva a marca d’água Imocena; a versão limpa desse vídeo custa 15 €, ou vem incluída num pack (a partir de 8,75 € por vídeo). Os seguintes: 20 € cada, ou a partir de 8,75 € com um pack.'],
         ['Quanto tempo demora?', 'Poucos minutos. Mantenha a página aberta: o vídeo aparece no mesmo sítio onde colou o link.'],
         ['A voz soa mesmo portuguesa?', 'A narração é em português de Portugal. Nos vídeos pagos pode também gravar o texto e usar a sua própria voz.'],
         ['De que sites leem os anúncios?', 'RE/MAX, iad Portugal, eXp Portugal (incluindo os sites dos consultores eXp), KW Portugal, Century 21, Predimed, Bússola Haus e My Best Houses. Basta copiar o link da barra de endereço do anúncio.'],
@@ -185,18 +185,18 @@
                     @elseif ($blackFriday)
                         @include('livewire.partials.black-friday', ['parte' => 'resultado'])
                     @else
-                        {{-- Two choices, side by side (user, 2026-12-01): this video clean for 10 € (the offer that sold, and the
+                        {{-- Two choices, side by side (user, 2026-12-01): this video clean for 15 € (user, 2026-12-18; was 10 €) (the offer that sold, and the
                              price the ads name), or the Pack 10, this video clean + 9 more. Compras uses one credit for this video. --}}
                         <span class="font-display text-[30px] md:text-[34px] leading-[1.08] text-ivory">Gostou? Tire a marca d’água.</span>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div class="rounded-[16px] border-2 border-ivory/15 p-4 flex flex-col gap-1">
                                 <span class="self-start text-[10px] tracking-[.14em] font-semibold px-2 py-0.5 rounded-full bg-ivory/10 text-[#C9CED6]">SÓ ESTE VÍDEO</span>
-                                <strong class="text-[26px] font-semibold text-ivory">10 €</strong>
+                                <strong class="text-[26px] font-semibold text-ivory">15 €</strong>
                                 <span class="text-[13px] leading-snug text-[#C9CED6]">Este vídeo sem marca d’água{{ ! empty($pedido['semContacto']) ? ', com o seu contacto no fim' : '' }}. Na hora, no mesmo link.</span>
                                 @if (! empty($pedido['semContacto']))
-                                    <button type="button" wire:click="$set('pedirContacto', true)" class="mt-auto pt-2"><span class="inline-flex w-full items-center justify-center min-h-[48px] rounded-full border-[1.5px] border-ivory/35 text-ivory font-semibold hover:bg-ivory/5">Quero só este · 10 €</span></button>
+                                    <button type="button" wire:click="$set('pedirContacto', true)" class="mt-auto pt-2"><span class="inline-flex w-full items-center justify-center min-h-[48px] rounded-full border-[1.5px] border-ivory/35 text-ivory font-semibold hover:bg-ivory/5">Quero só este · 15 €</span></button>
                                 @else
-                                    <a href="{{ $stripe('limpo', 'Versão limpa deste vídeo (10 €)') }}" class="mt-auto pt-2"><span class="inline-flex w-full items-center justify-center min-h-[48px] rounded-full border-[1.5px] border-ivory/35 text-ivory font-semibold hover:bg-ivory/5">Quero só este · 10 €</span></a>
+                                    <a href="{{ $stripe('limpo', 'Versão limpa deste vídeo (15 €)') }}" class="mt-auto pt-2"><span class="inline-flex w-full items-center justify-center min-h-[48px] rounded-full border-[1.5px] border-ivory/35 text-ivory font-semibold hover:bg-ivory/5">Quero só este · 15 €</span></a>
                                 @endif
                             </div>
                             @if ((string) config('contentmachine.stripe.links.pack10') !== '')
@@ -239,7 +239,7 @@
                             Foto (opcional)
                             <input type="file" accept="image/*" wire:model="fotoContacto" class="sr-only">
                         </label>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="guardarContacto,fotoContacto" class="{{ $botao }} rounded-full whitespace-nowrap">Continuar para pagar · 10 €</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="guardarContacto,fotoContacto" class="{{ $botao }} rounded-full whitespace-nowrap">Continuar para pagar · 15 €</button>
                         <p class="text-xs text-center text-[#8B95A7]">O vídeo é refeito com o seu contacto no fim, sem marca d’água.</p>
                     </form>
                 </div>
